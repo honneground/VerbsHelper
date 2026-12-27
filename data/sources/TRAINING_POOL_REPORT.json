@@ -1,0 +1,26 @@
+{
+  "verbs_jlpt.json": {
+    "active": 1725,
+    "ungraded": 589
+  },
+  "adjectives_jlpt.json": {
+    "active": 1778,
+    "ungraded": 1051
+  },
+  "nouns_copula.json": {
+    "active": 19020,
+    "ungraded": 13470
+  },
+  "verb_pairs.json": {
+    "active": 235,
+    "ungraded": 165
+  },
+  "noun_particles.json": {
+    "active": 8060,
+    "ungraded": 2115
+  },
+  "noun_counters.json": {
+    "active": 6667,
+    "ungraded": 6667
+  }
+}

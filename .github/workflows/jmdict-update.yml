@@ -1,0 +1,35 @@
+name: JMdict update reminder
+
+# The EDRDG licence asks software that uses JMdict to update its data regularly.
+on:
+  schedule:
+    - cron: '0 3 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      TITLE: Update the JMdict snapshot
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare the pinned snapshot with the latest release
+        id: versions
+        run: python3 scripts/update_jmdict.py --check >> "$GITHUB_OUTPUT"
+
+      - name: Open an issue unless one is already open
+        if: steps.versions.outputs.pinned != steps.versions.outputs.latest
+        env:
+          PINNED: ${{ steps.versions.outputs.pinned }}
+          LATEST: ${{ steps.versions.outputs.latest }}
+        run: |
+          open=$(gh issue list --state open --limit 500 --json title --jq '[.[] | select(.title == env.TITLE)] | length')
+          if [ "$open" -eq 0 ]; then
+            gh issue create --title "$TITLE" --body "Pinned: $PINNED. Latest: $LATEST. Follow \"Updating JMdict\" in docs/DATA_DEPENDENCIES.md."
+          fi

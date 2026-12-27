@@ -1,0 +1,718 @@
+{
+  "modes": {
+    "polite": {
+      "id": "polite",
+      "kind": "verb",
+      "forms": ["polite_nonpast", "polite_past", "polite_negative", "polite_past_negative"],
+      "default_options_count": 6,
+      "labels": {
+        "en": "Polite Form (~masu / ~mashita)",
+        "zh": "礼貌体专练（动词敬体）",
+        "ja": "丁寧形（ます形）"
+      },
+      "desc": {
+        "en": "Polite present / past / negative / past negative",
+        "zh": "敬体现在 / 敬体过去 / 敬体否定 / 敬体过去否定",
+        "ja": "丁寧現在 / 丁寧過去 / 丁寧否定 / 丁寧過去否定"
+      }
+    },
+    "plain": {
+      "id": "plain",
+      "kind": "verb",
+      "forms": ["dictionary", "nai_form", "ta_form", "nakatta_form"],
+      "default_options_count": 6,
+      "labels": {
+        "en": "Plain Form (Dictionary / Nai / Ta)",
+        "zh": "普通体专练（动词简体）",
+        "ja": "普通形"
+      },
+      "desc": {
+        "en": "Dictionary form / Plain negative / past / past negative",
+        "zh": "辞书形 / ない形 / た形 / 过去否定",
+        "ja": "辞書形 / ない形 / た形 / 過去否定"
+      }
+    },
+    "syntax": {
+      "id": "syntax",
+      "kind": "verb",
+      "forms": [
+        "te_form",
+        "potential",
+        "passive",
+        "causative",
+        "volitional",
+        "conditional_ba",
+        "conditional_tara",
+        "imperative"
+      ],
+      "default_options_count": 6,
+      "labels": {
+        "en": "Advanced Syntax (Te / Potential / Passive / Causative)",
+        "zh": "语法态进阶（动词进阶活用）",
+        "ja": "文法態発展"
+      },
+      "desc": {
+        "en": "Te-form / Potential / Passive / Causative / Volitional / Conditionals / Imperative",
+        "zh": "て形 / 可能形 / 受身形 / 使役形 / 意向形 / 条件形(ば/たら) / 命令形",
+        "ja": "て形 / 可能形 / 受身形 / 使役形 / 意向形 / 条件形 / 命令形"
+      }
+    },
+    "transitive_intransitive": {
+      "id": "transitive_intransitive",
+      "kind": "pair",
+      "forms": [],
+      "default_options_count": 6,
+      "labels": {
+        "en": "Transitive <-> Intransitive Verb Pairs",
+        "zh": "自他动词配对特训（自动词 ↔ 他动词）",
+        "ja": "自動詞 ↔ 他動詞"
+      },
+      "desc": {
+        "en": "Contrastive Verb Pairs",
+        "zh": "自动词 ↔ 他动词 对比练习",
+        "ja": "対応する自動詞・他動詞の練習"
+      }
+    },
+    "adjective": {
+      "id": "adjective",
+      "kind": "adjective",
+      "forms": [],
+      "default_options_count": 6,
+      "labels": {
+        "en": "Adjective Inflections (i-Adj / na-Adj)",
+        "zh": "形容词活用专练（い形容词 ＆ な形容词）",
+        "ja": "形容詞活用"
+      },
+      "desc": {
+        "en": "All inflections for い-Adjectives & な-Adjectives",
+        "zh": "い形容词 与 な形容词 全套接续变化",
+        "ja": "イ形容詞・ナ形容詞の全活用変化"
+      }
+    },
+    "mixed": {
+      "id": "mixed",
+      "kind": "verb",
+      "forms": [
+        "dictionary",
+        "polite_nonpast",
+        "polite_past",
+        "polite_negative",
+        "polite_past_negative",
+        "nai_form",
+        "ta_form",
+        "nakatta_form",
+        "te_form",
+        "potential",
+        "passive",
+        "causative",
+        "volitional",
+        "conditional_ba",
+        "conditional_tara",
+        "imperative"
+      ],
+      "default_options_count": 6,
+      "labels": {
+        "en": "All-in-One Verb Drill (16 Forms Mixed)",
+        "zh": "综合全量挑战（动词全形态混战）",
+        "ja": "動詞全活用"
+      },
+      "desc": {
+        "en": "Complete 16-form mixed drill across verbs",
+        "zh": "16 种屈折变体形态全混战",
+        "ja": "16種類の活用形がランダム出題"
+      }
+    },
+    "noun_copula": {
+      "id": "noun_copula",
+      "kind": "noun_copula",
+      "forms": [
+        "plain_nonpast",
+        "plain_negative",
+        "plain_past",
+        "plain_past_negative",
+        "polite_nonpast",
+        "polite_negative",
+        "polite_past",
+        "polite_past_negative",
+        "te_form"
+      ],
+      "default_options_count": 6,
+      "labels": {
+        "en": "Noun Copula (Da / Desu)",
+        "zh": "名词断定活用（だ / です）",
+        "ja": "名詞断定活用（だ / です）"
+      },
+      "desc": {
+        "en": "Noun inflection with だ/です system",
+        "zh": "名词 + だ / です 体系断定助动词变化",
+        "ja": "名詞＋だ・です体系の断定助動詞変化"
+      }
+    },
+    "noun_particles": {
+      "id": "noun_particles",
+      "kind": "noun_particle",
+      "forms": [],
+      "default_options_count": 4,
+      "labels": {
+        "en": "Particle Collocation (ga / o / ni)",
+        "zh": "格助词语境搭配特训",
+        "ja": "格助詞"
+      },
+      "desc": {
+        "en": "Key particles (が/を/に/で/へ/と/から)",
+        "zh": "自他对比与关键助词 (が/を/に/で/へ/から)",
+        "ja": "文脈に応じた助詞選択 (が/を/に/で/へ/から)"
+      }
+    },
+    "noun_counters": {
+      "id": "noun_counters",
+      "kind": "noun_counter",
+      "forms": [],
+      "default_options_count": 4,
+      "labels": {
+        "en": "Counters & Numbers (hon / hai / hiki)",
+        "zh": "数词与量词音便特训",
+        "ja": "助数詞・音便"
+      },
+      "desc": {
+        "en": "Phonetic shifts (本/杯/匹/人/日/つ)",
+        "zh": "核心量词特殊音便 (本/杯/匹/人/日/つ)",
+        "ja": "主要な助数詞の音便変化 (本/杯/匹/人/日/つ)"
+      }
+    }
+  },
+  "custom_forms": {
+    "verb": [
+      ["te_form"], ["ta_form"], ["nai_form"], ["nakatta_form"], ["dictionary"],
+      ["polite_nonpast"], ["polite_past"], ["polite_negative"], ["polite_past_negative"],
+      ["potential"], ["passive"], ["causative"], ["volitional"], ["imperative"], ["conditional_ba"], ["conditional_tara"]
+    ],
+    "adjective": [
+      ["negative", "nai_form"], ["past", "ta_form"], ["past_negative", "nakatta_form"], ["te_form"],
+      ["adverbial"], ["attributive"], ["conditional_ba"], ["conditional_tara"],
+      ["polite_nonpast"], ["polite_past"], ["polite_negative"], ["polite_past_negative"]
+    ],
+    "noun_copula": [
+      ["plain_nonpast"], ["plain_negative"], ["plain_past"], ["plain_past_negative"],
+      ["polite_nonpast"], ["polite_negative"], ["polite_past"], ["polite_past_negative"], ["te_form"]
+    ]
+  },
+  "question_behaviors": {
+    "verb": {
+      "auto_speak_prompt": true,
+      "show_furigana": true,
+      "force_blur_rule_before_answer": false,
+      "show_rule_bulb_icon": true,
+      "show_category_subtitle": false,
+      "default_options_count": 6
+    },
+    "adjective": {
+      "auto_speak_prompt": true,
+      "show_furigana": true,
+      "force_blur_rule_before_answer": false,
+      "show_rule_bulb_icon": true,
+      "show_category_subtitle": false,
+      "default_options_count": 6
+    },
+    "pair": {
+      "auto_speak_prompt": true,
+      "show_furigana": true,
+      "force_blur_rule_before_answer": false,
+      "show_rule_bulb_icon": true,
+      "show_category_subtitle": false,
+      "default_options_count": 6
+    },
+    "noun_copula": {
+      "auto_speak_prompt": true,
+      "show_furigana": true,
+      "force_blur_rule_before_answer": false,
+      "show_rule_bulb_icon": true,
+      "show_category_subtitle": false,
+      "default_options_count": 6
+    },
+    "noun_particle": {
+      "auto_speak_prompt": true,
+      "show_furigana": false,
+      "force_blur_rule_before_answer": false,
+      "show_rule_bulb_icon": true,
+      "show_category_subtitle": false,
+      "default_options_count": 4
+    },
+    "noun_counter": {
+      "auto_speak_prompt": false,
+      "show_furigana": false,
+      "force_blur_rule_before_answer": true,
+      "show_rule_bulb_icon": false,
+      "show_category_subtitle": true,
+      "default_options_count": 4
+    }
+  },
+  "verb_forms": {
+    "dictionary": { "en": "Dictionary form", "zh": "辞书形", "ja": "辞書形" },
+    "polite_nonpast": { "en": "Polite present", "zh": "敬体现在", "ja": "ます形（現在）" },
+    "polite_past": { "en": "Polite past", "zh": "敬体过去", "ja": "ました形（過去）" },
+    "polite_negative": { "en": "Polite negative", "zh": "敬体否定", "ja": "ません形（否定）" },
+    "polite_past_negative": { "en": "Polite past negative", "zh": "敬体过去否定", "ja": "ませんでした形（過去否定）" },
+    "nai_form": { "en": "Plain negative", "zh": "ない形", "ja": "ない形" },
+    "ta_form": { "en": "Plain past", "zh": "た形", "ja": "た形" },
+    "nakatta_form": { "en": "Plain past negative", "zh": "过去否定", "ja": "なかった形" },
+    "te_form": { "en": "Te-form", "zh": "て形", "ja": "て形" },
+    "potential": { "en": "Potential", "zh": "可能形", "ja": "可能形" },
+    "passive": { "en": "Passive", "zh": "受身形", "ja": "受身形" },
+    "causative": { "en": "Causative", "zh": "使役形", "ja": "使役形" },
+    "volitional": { "en": "Volitional", "zh": "意向形", "ja": "意向形" },
+    "conditional_ba": { "en": "Ba conditional", "zh": "条件形（ば形）", "ja": "仮定形（〜ば）" },
+    "conditional_tara": { "en": "Tara conditional", "zh": "条件形（たら形）", "ja": "条件形（〜たら）" },
+    "imperative": { "en": "Imperative", "zh": "命令形", "ja": "命令形" }
+  },
+  "adj_forms": {
+    "negative": { "en": "Plain negative", "zh": "ない形", "ja": "否定形（〜くない / 〜ではない）" },
+    "past": { "en": "Plain past", "zh": "た形", "ja": "過去形（〜かった / 〜だった）" },
+    "past_negative": { "en": "Plain past negative", "zh": "过去否定", "ja": "過去否定（〜くなかった / 〜ではなかった）" },
+    "te_form": { "en": "Te-form", "zh": "て形", "ja": "て形（〜くて / 〜で）" },
+    "adverbial": { "en": "Adverbial", "zh": "副词形", "ja": "連用形 / 副詞化（〜く / 〜に）" },
+    "attributive": { "en": "Noun-modifying", "zh": "连体形", "ja": "連体形（〜な）" },
+    "conditional_ba": { "en": "Ba conditional", "zh": "条件形（ば形）", "ja": "仮定形（〜ければ）" },
+    "conditional_tara": { "en": "Tara conditional", "zh": "条件形（たら形）", "ja": "条件形（〜かったら）" },
+    "polite_nonpast": { "en": "Polite present", "zh": "敬体现在", "ja": "丁寧形（〜です）" },
+    "polite_past": { "en": "Polite past", "zh": "敬体过去", "ja": "丁寧過去（〜でした）" },
+    "polite_negative": { "en": "Polite negative", "zh": "敬体否定", "ja": "丁寧否定（〜ではありません）" },
+    "polite_past_negative": { "en": "Polite past negative", "zh": "敬体过去否定", "ja": "丁寧過去否定（〜ではありませんでした）" },
+    "nai_form": { "en": "Plain negative", "zh": "ない形", "ja": "否定形（〜ではない）" },
+    "ta_form": { "en": "Plain past", "zh": "た形", "ja": "過去形（〜だった）" },
+    "nakatta_form": { "en": "Plain past negative", "zh": "过去否定", "ja": "過去否定（〜ではなかった）" }
+  },
+  "noun_copula_forms": {
+    "plain_nonpast": { "en": "Plain present", "zh": "简体现在", "ja": "普通体現在（〜だ）" },
+    "plain_negative": { "en": "Plain negative", "zh": "简体否定", "ja": "普通体否定（〜ではない）" },
+    "plain_past": { "en": "Plain past", "zh": "简体过去", "ja": "普通体過去（〜だった）" },
+    "plain_past_negative": { "en": "Plain past negative", "zh": "简体过去否定", "ja": "普通体過去否定（〜ではなかった）" },
+    "polite_nonpast": { "en": "Polite present", "zh": "敬体现在", "ja": "丁寧体現在（〜です）" },
+    "polite_negative": { "en": "Polite negative", "zh": "敬体否定", "ja": "丁寧体否定（〜ではありません）" },
+    "polite_past": { "en": "Polite past", "zh": "敬体过去", "ja": "丁寧体過去（〜でした）" },
+    "polite_past_negative": { "en": "Polite past negative", "zh": "敬体过去否定", "ja": "丁寧体過去否定（〜ではありませんでした）" },
+    "te_form": { "en": "Te-form", "zh": "て形", "ja": "て形（〜で）" }
+  },
+  "class_names": {
+    "v1": { "en": "Ichidan Verb (Group II)", "zh": "一段动词 (二类动词)", "ja": "一段動詞（グループ2）" },
+    "v5u": { "en": "Godan Verb (う-ending)", "zh": "五段动词 (う尾)", "ja": "五段動詞（う行）" },
+    "v5u-s": { "en": "Special Godan Verb (う-ending · u-onbin)", "zh": "五段动词 (特殊う尾 · ウ音便)", "ja": "五段動詞（う行・ウ音便）" },
+    "v5k": { "en": "Godan Verb (く-ending · i-onbin)", "zh": "五段动词 (く尾 · イ音便)", "ja": "五段動詞（く行・イ音便）" },
+    "v5k-s": { "en": "Godan (iku · sokuon)", "zh": "五段动词 (特殊促音便 · 行く)", "ja": "五段動詞（行く・促音便）" },
+    "v5g": { "en": "Godan Verb (ぐ-ending · voiced i-onbin)", "zh": "五段动词 (ぐ尾 · 浊音イ音便)", "ja": "五段動詞（ぐ行・イ音便）" },
+    "v5s": { "en": "Godan Verb (す-ending)", "zh": "五段动词 (す尾)", "ja": "五段動詞（す行）" },
+    "v5t": { "en": "Godan (tsu · sokuon)", "zh": "五段动词 (つ尾 · 促音便)", "ja": "五段動詞（つ行・促音便）" },
+    "v5n": { "en": "Godan Verb (ぬ-ending · hatsuonbin)", "zh": "五段动词 (ぬ尾 · 拨音便)", "ja": "五段動詞（ぬ行・撥音便）" },
+    "v5b": { "en": "Godan Verb (ぶ-ending · hatsuonbin)", "zh": "五段动词 (ぶ尾 · 拨音便)", "ja": "五段動詞（ぶ行・撥音便）" },
+    "v5m": { "en": "Godan Verb (む-ending · hatsuonbin)", "zh": "五段动词 (む尾 · 拨音便)", "ja": "五段動詞（む行・撥音便）" },
+    "v5r": { "en": "Godan (ru · sokuon)", "zh": "五段动词 (る尾 · 促音便)", "ja": "五段動詞（る行・促音便）" },
+    "v5r-i": { "en": "Irregular Godan Verb (aru)", "zh": "特殊五段动词 (ある)", "ja": "ラ行五段特殊活用（ある）" },
+    "v5aru": { "en": "Honorific Godan Verb", "zh": "特殊敬语五段动词", "ja": "敬語五段動詞（ござる等）" },
+    "vk": { "en": "K-irregular Verb (kuru)", "zh": "カ行变格活用 (カ变 · 来る)", "ja": "カ行変格活用（来る）" },
+    "vs": { "en": "S-irregular Verb (suru)", "zh": "サ行变格活用 (サ变 · する)", "ja": "サ行変格活用（する）" },
+    "vs-i": { "en": "S-irregular Verb (suru)", "zh": "サ行变格活用 (サ变 · する)", "ja": "サ行変格活用（する）" },
+    "adj-i": { "en": "い-Adjective (Group I)", "zh": "い形容词 (一类形容词)", "ja": "イ形容詞（一類形容詞）" },
+    "adj-ix": { "en": "Irregular い-Adjective (ii/yoi)", "zh": "特殊い形容词 (いい/かっこいい)", "ja": "特殊イ形容詞（いい/よい）" },
+    "adj-na": { "en": "な-Adjective (Adjectival Noun)", "zh": "な形容词 (二类形容词 / 形容动词)", "ja": "ナ形容詞（形容動詞）" },
+    "noun": { "en": "Noun", "zh": "名词", "ja": "名詞" },
+    "particle": { "en": "Particle", "zh": "格助词", "ja": "格助詞" },
+    "counter": { "en": "Counter", "zh": "数词量词", "ja": "助数詞" },
+    "intransitive": { "en": "Intransitive", "zh": "自动词", "ja": "自動詞" },
+    "transitive": { "en": "Transitive", "zh": "他动词", "ja": "他動詞" }
+  },
+  "particle_roles": {
+    "中間点": ["an intermediate point", "途中经过的点"],
+    "伝達物": ["what is communicated", "传递的内容"],
+    "使役の主体": ["who causes the action", "发出指示或使动作发生的人"],
+    "使役の対象": ["who is made to act", "被要求或被促使行动的人"],
+    "使役の対象＋行為の主体": ["who is made to carry out the action", "被促使行动并实际执行动作的人"],
+    "出現物・発生物・変化結果": ["what appears or results from the change", "出现的事物或变化的结果"],
+    "原因・理由・根拠": ["the cause, reason, or basis", "原因、理由或依据"],
+    "受益者": ["who benefits", "受益的人"],
+    "受領者": ["who receives something", "接收的人"],
+    "同定": ["how something is identified", "用来确认身份或类别的内容"],
+    "場所": ["where it takes place", "地点"],
+    "変化物": ["what undergoes the change", "发生变化的事物"],
+    "存在物": ["what is present", "存在的事物"],
+    "引用": ["what is quoted", "引用的内容"],
+    "影響を受ける主体": ["who is affected", "受到影响的人"],
+    "心的活動の（判断）向けられる対象": ["what is judged", "判断的对象"],
+    "心的活動（判断）の主体": ["who makes the judgment", "作出判断的人"],
+    "心的活動（判断）の向けられる対象": ["what is judged", "判断的对象"],
+    "心的活動（感情）の主体": ["who feels the emotion", "感受到这种情绪的人"],
+    "心的活動（感情）の向けられる対象": ["what the emotion is directed toward", "情感所指向的对象"],
+    "心的活動（経験・感情・判断）の向けられる対象": ["the focus of the experience, feeling, or judgment", "体验、感受或判断的对象"],
+    "心的活動（経験）の主体": ["who experiences it", "亲身经历的人"],
+    "心的活動（経験）の向けられる対象": ["what is experienced", "经历的内容"],
+    "所有の主体": ["who possesses or experiences something", "拥有某物或有某种体验的人"],
+    "所有物（心的活動を含む）": ["what is possessed or experienced", "所拥有的事物或所体验的内容"],
+    "手段・道具": ["the means or instrument", "使用的手段或工具"],
+    "授与者": ["who gives something", "给予的人"],
+    "授与者＋行為の主体": ["who gives something and carries out the action", "给予并执行动作的人"],
+    "方向": ["the direction", "方向"],
+    "材料・対価・単位・基準": ["the material, cost, unit, or standard", "材料、代价、单位或基准"],
+    "様態": ["the manner or state", "方式或状态"],
+    "比較の対象": ["what something is compared with", "比较的对象"],
+    "状態（形状・位置を含む）叙述の対象": ["what is being described", "被描述其状态、形状或位置的事物"],
+    "目的": ["the purpose", "目的"],
+    "着点": ["the destination or endpoint", "到达的地点或终点"],
+    "移動物": ["what moves", "发生移动的事物"],
+    "範囲": ["the scope", "范围"],
+    "範囲・期間": ["the time span or duration", "时间范围或持续时间"],
+    "範囲・経路": ["the area covered or the route taken", "覆盖的区域或经过的路线"],
+    "終了点": ["the endpoint", "结束点"],
+    "経験の主体＋行為の主体": ["who experiences and carries out the action", "亲身经历并执行动作的人"],
+    "結果": ["the result", "结果"],
+    "行為の主体": ["who carries out the action", "执行动作的人"],
+    "行為の対象": ["what the action is directed at", "动作所指向的对象"],
+    "行為の相手": ["who takes part in the interaction", "动作所涉及的对方"],
+    "起点": ["the starting point or origin", "出发点或来源"],
+    "開始点": ["the starting point", "开始点"]
+  },
+  "counter_categories": {
+    "hon": { "zh": "本 (细长物体)", "en": "hon (cylindrical objects)", "ja": "本（細長いもの）" },
+    "hai": { "zh": "杯 (容器/盛装饮料)", "en": "hai (cups / drinks)", "ja": "杯（杯・飲み物）" },
+    "hiki": { "zh": "匹 (中小动物)", "en": "hiki (small animals)", "ja": "匹（小動物）" },
+    "nin": { "zh": "人 (人数)", "en": "nin (people count)", "ja": "人（人数）" },
+    "nichi": { "zh": "日 (日期/天数)", "en": "nichi / ka (days / dates)", "ja": "日（日付・日数）" },
+    "tsu": { "zh": "つ (事物个数)", "en": "tsu (general count)", "ja": "つ（汎用個数）" }
+  },
+  "verb_rules": {
+    "godan_form_rows": {
+      "dictionary": "u",
+      "polite_nonpast": "i",
+      "polite_past": "i",
+      "polite_negative": "i",
+      "polite_past_negative": "i",
+      "nai_form": "a",
+      "nakatta_form": "a",
+      "passive": "a",
+      "causative": "a",
+      "potential": "e",
+      "conditional_ba": "e",
+      "imperative": "e",
+      "volitional": "o"
+    },
+    "godan_rows": {
+      "u": {
+        "en": "move the final kana from the i-row back to the u-row",
+        "zh": "词尾由い段变回同行的う段",
+        "ja": "語尾をい段から同じ行のう段に戻す"
+      },
+      "a": {
+        "en": "move the final kana from the u-row to the a-row",
+        "zh": "词尾由う段变为同行的あ段",
+        "ja": "語尾をう段から同じ行のあ段に変える"
+      },
+      "i": {
+        "en": "move the final kana from the u-row to the i-row",
+        "zh": "词尾由う段变为同行的い段",
+        "ja": "語尾をう段から同じ行のい段に変える"
+      },
+      "e": {
+        "en": "move the final kana from the u-row to the e-row",
+        "zh": "词尾由う段变为同行的え段",
+        "ja": "語尾をう段から同じ行のえ段に変える"
+      },
+      "o": {
+        "en": "move the final kana from the u-row to the o-row",
+        "zh": "词尾由う段变为同行的お段",
+        "ja": "語尾をう段から同じ行のお段に変える"
+      }
+    },
+    "u_to_wa": {
+      "en": " (う becomes わ)",
+      "zh": "（う变为わ）",
+      "ja": "（「う」は「わ」になる）"
+    },
+    "onbin_forms": [
+      "te_form",
+      "ta_form",
+      "conditional_tara"
+    ],
+    "onbin": {
+      "v5k": {
+        "en": "i-onbin, final く becomes い",
+        "zh": "イ音便，词尾く变为い",
+        "ja": "イ音便、語尾「く」→「い」"
+      },
+      "v5g": {
+        "en": "i-onbin, final ぐ becomes い (what follows is voiced)",
+        "zh": "イ音便，词尾ぐ变为い（后续浊化）",
+        "ja": "イ音便、語尾「ぐ」→「い」（後ろは濁音）"
+      },
+      "v5u": {
+        "en": "sokuonbin, final う becomes っ",
+        "zh": "促音便，词尾う变为っ",
+        "ja": "促音便、語尾「う」→「っ」"
+      },
+      "v5t": {
+        "en": "sokuonbin, final つ becomes っ",
+        "zh": "促音便，词尾つ变为っ",
+        "ja": "促音便、語尾「つ」→「っ」"
+      },
+      "v5r": {
+        "en": "sokuonbin, final る becomes っ",
+        "zh": "促音便，词尾る变为っ",
+        "ja": "促音便、語尾「る」→「っ」"
+      },
+      "v5r-i": {
+        "en": "sokuonbin, final る becomes っ",
+        "zh": "促音便，词尾る变为っ",
+        "ja": "促音便、語尾「る」→「っ」"
+      },
+      "v5aru": {
+        "en": "sokuonbin, final る becomes っ",
+        "zh": "促音便，词尾る变为っ",
+        "ja": "促音便、語尾「る」→「っ」"
+      },
+      "v5n": {
+        "en": "hatsuonbin, final ぬ becomes ん (what follows is voiced)",
+        "zh": "拨音便，词尾ぬ变为ん（后续浊化）",
+        "ja": "撥音便、語尾「ぬ」→「ん」（後ろは濁音）"
+      },
+      "v5b": {
+        "en": "hatsuonbin, final ぶ becomes ん (what follows is voiced)",
+        "zh": "拨音便，词尾ぶ变为ん（后续浊化）",
+        "ja": "撥音便、語尾「ぶ」→「ん」（後ろは濁音）"
+      },
+      "v5m": {
+        "en": "hatsuonbin, final む becomes ん (what follows is voiced)",
+        "zh": "拨音便，词尾む变为ん（后续浊化）",
+        "ja": "撥音便、語尾「む」→「ん」（後ろは濁音）"
+      },
+      "v5s": {
+        "en": "final す becomes し",
+        "zh": "词尾す变为し",
+        "ja": "語尾「す」→「し」"
+      }
+    },
+    "exceptions": {
+      "v5k-s": {
+        "forms": [
+          "te_form",
+          "ta_form",
+          "conditional_tara"
+        ],
+        "text": {
+          "en": "行く takes sokuonbin, く becomes っ",
+          "zh": "行く发生促音便，く变为っ",
+          "ja": "行くは促音便、「く」→「っ」"
+        }
+      },
+      "v5u-s": {
+        "forms": [
+          "te_form",
+          "ta_form",
+          "conditional_tara"
+        ],
+        "text": {
+          "en": "u-onbin, final う stays う",
+          "zh": "ウ音便，词尾う保持不变",
+          "ja": "ウ音便、語尾「う」はそのまま"
+        }
+      },
+      "v5aru": {
+        "forms": [
+          "polite_nonpast",
+          "polite_past",
+          "polite_negative",
+          "polite_past_negative",
+          "imperative"
+        ],
+        "text": {
+          "en": "final る becomes い",
+          "zh": "词尾る变为い",
+          "ja": "語尾「る」→「い」"
+        }
+      },
+      "v5r-i": {
+        "forms": [
+          "nai_form",
+          "nakatta_form"
+        ],
+        "text": {
+          "en": "drop ある entirely",
+          "zh": "去掉整个ある",
+          "ja": "「ある」ごと取る"
+        }
+      }
+    },
+    "v1": {
+      "dictionary": {
+        "en": "add る back to the stem",
+        "zh": "在词干后补回る",
+        "ja": "語幹に「る」を戻す"
+      },
+      "default": {
+        "en": "drop the final る",
+        "zh": "去掉词尾る",
+        "ja": "語尾「る」を取る"
+      }
+    },
+    "vs": {
+      "dictionary": {
+        "en": "し becomes する",
+        "zh": "し变回する",
+        "ja": "「し」→「する」"
+      },
+      "passive": {
+        "en": "する becomes さ",
+        "zh": "する变为さ",
+        "ja": "「する」→「さ」"
+      },
+      "causative": {
+        "en": "する becomes さ",
+        "zh": "する变为さ",
+        "ja": "「する」→「さ」"
+      },
+      "potential": {
+        "en": "replace する with でき",
+        "zh": "する整体换成でき",
+        "ja": "「する」→「でき」"
+      },
+      "conditional_ba": {
+        "en": "する becomes すれ",
+        "zh": "する变为すれ",
+        "ja": "「する」→「すれ」"
+      },
+      "default": {
+        "en": "する becomes し",
+        "zh": "する变为し",
+        "ja": "「する」→「し」"
+      }
+    },
+    "vk": {
+      "dictionary": {
+        "en": "き becomes くる",
+        "zh": "き变回くる",
+        "ja": "「き」→「くる」"
+      },
+      "polite_nonpast": {
+        "en": "くる becomes き",
+        "zh": "くる变为き",
+        "ja": "「くる」→「き」"
+      },
+      "polite_past": {
+        "en": "くる becomes き",
+        "zh": "くる变为き",
+        "ja": "「くる」→「き」"
+      },
+      "polite_negative": {
+        "en": "くる becomes き",
+        "zh": "くる变为き",
+        "ja": "「くる」→「き」"
+      },
+      "polite_past_negative": {
+        "en": "くる becomes き",
+        "zh": "くる变为き",
+        "ja": "「くる」→「き」"
+      },
+      "te_form": {
+        "en": "くる becomes き",
+        "zh": "くる变为き",
+        "ja": "「くる」→「き」"
+      },
+      "ta_form": {
+        "en": "くる becomes き",
+        "zh": "くる变为き",
+        "ja": "「くる」→「き」"
+      },
+      "conditional_tara": {
+        "en": "くる becomes き",
+        "zh": "くる变为き",
+        "ja": "「くる」→「き」"
+      },
+      "conditional_ba": {
+        "en": "くる becomes くれ",
+        "zh": "くる变为くれ",
+        "ja": "「くる」→「くれ」"
+      },
+      "default": {
+        "en": "くる becomes こ",
+        "zh": "くる变为こ",
+        "ja": "「くる」→「こ」"
+      }
+    },
+    "fallback": {
+      "en": "Standard verb inflection rules",
+      "zh": "按标准活用规则推导",
+      "ja": "標準の動詞活用規則"
+    }
+  },
+  "adj_rules": {
+    "adj_i_forms": {
+      "negative": "ku",
+      "past_negative": "ku",
+      "te_form": "ku",
+      "adverbial": "ku",
+      "polite_negative": "ku",
+      "polite_past_negative": "ku",
+      "past": "katt",
+      "conditional_tara": "katt",
+      "polite_past": "katt",
+      "conditional_ba": "kere",
+      "polite_nonpast": "keep"
+    },
+    "adj_i": {
+      "ku": {
+        "en": "drop the final い, change it to く",
+        "zh": "去掉词尾い，变为く",
+        "ja": "語尾「い」を「く」に変える"
+      },
+      "katt": {
+        "en": "drop the final い, change it to かっ",
+        "zh": "去掉词尾い，变为かっ",
+        "ja": "語尾「い」を「かっ」に変える"
+      },
+      "kere": {
+        "en": "drop the final い, change it to けれ",
+        "zh": "去掉词尾い，变为けれ",
+        "ja": "語尾「い」を「けれ」に変える"
+      },
+      "keep": {
+        "en": "keep the final い",
+        "zh": "词尾い保持不变",
+        "ja": "語尾「い」はそのまま"
+      }
+    },
+    "ix_prefix": {
+      "en": "いい first becomes よい, then ",
+      "zh": "いい先变为よい，再",
+      "ja": "「いい」は「よい」にしてから、"
+    },
+    "adj_na": {
+      "en": "keep the stem unchanged",
+      "zh": "词干保持不变",
+      "ja": "語幹はそのまま"
+    },
+    "fallback": {
+      "en": "Standard adjective inflection rules",
+      "zh": "按标准活用规则接续",
+      "ja": "標準の形容詞活用規則"
+    }
+  },
+  "copula_suffixes": {
+    "plain_nonpast": "だ",
+    "plain_negative": "ではない",
+    "plain_past": "だった",
+    "plain_past_negative": "ではなかった",
+    "polite_nonpast": "です",
+    "polite_negative": "ではありません",
+    "polite_past": "でした",
+    "polite_past_negative": "ではありませんでした",
+    "te_form": "で"
+  },
+  "copula_rules": {
+    "plain_nonpast": { "en": "Noun directly attaches ~だ", "zh": "名词直接接「だ」", "ja": "名詞に直接「だ」を接続" },
+    "plain_negative": { "en": "Noun directly attaches ~ではない", "zh": "名词直接接「ではない」", "ja": "名詞に直接「ではない」を接続" },
+    "plain_past": { "en": "Noun directly attaches ~だった", "zh": "名词直接接「だった」", "ja": "名詞に直接「だった」を接続" },
+    "plain_past_negative": { "en": "Noun directly attaches ~ではなかった", "zh": "名词直接接「ではなかった」", "ja": "名詞に直接「ではなかった」を接続" },
+    "polite_nonpast": { "en": "Noun directly attaches ~です", "zh": "名词直接接「です」", "ja": "名詞に直接「です」を接続" },
+    "polite_negative": { "en": "Noun directly attaches ~ではありません", "zh": "名词直接接「ではありません」", "ja": "名詞に直接「ではありません」を接続" },
+    "polite_past": { "en": "Noun directly attaches ~でした", "zh": "名词直接接「でした」", "ja": "名詞に直接「でした」を接続" },
+    "polite_past_negative": { "en": "Noun directly attaches ~ではありませんでした", "zh": "名词直接接「ではありませんでした」", "ja": "名詞に直接「ではありませんでした」を接続" },
+    "te_form": { "en": "Noun directly attaches ~で", "zh": "名词直接接「で」", "ja": "名詞に直接「で」を接続" },
+    "default": { "en": "Noun copula inflection", "zh": "名词接续断定助动词体系", "ja": "名詞＋断定助動詞体系" }
+  }
+}

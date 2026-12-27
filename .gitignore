@@ -1,0 +1,48 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# User local progress and temporary runtime data
+user_data/*
+!user_data/.gitkeep
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Pinned external archives. The lock manifest and build inputs stay tracked.
+data/sources/*.zip
+data/sources/*.gz
+data/sources/*.bz2
+data/sources/*.xz
+data/sources/*.zst
+data/sources/*.jsonl
+data/sources/*.tsv
+data/sources/*.xml
+data/sources/*.part
+data/sources/waller-*.csv
+data/sources/study-conjugations.json
+data/sources/wiktionary-japanese-counters.wiki
+data/question_bank.json
+data/question_bank_index.json
+web/public/question-bank/
+data/question_bank.*.part
+
+# Node / Web Frontend
+web/node_modules/
+web/dist/
+web/.vite/
+*.tsbuildinfo
+web/npm-debug.log*
+web/yarn-debug.log*
+web/yarn-error.log*

@@ -1,0 +1,124 @@
+{
+  "fetched_at_utc": "2026-11-16T09:33:18Z",
+  "sources": {
+    "jmdict_examples_eng": {
+      "name": "EDRDG JMdict + Tanaka/Tatoeba Examples (via jmdict-simplified)",
+      "version": "3.6.2+20261109214828",
+      "license": "CC-BY-SA 4.0 (JMdict / EDRDG) & CC-BY 2.0 FR (Tatoeba)",
+      "url": "https://github.com/scriptin/jmdict-simplified/releases/download/3.6.2%2B20261109214828/jmdict-examples-eng-3.6.2%2B20261109214828.json.zip",
+      "filename": "jmdict-examples-eng-3.6.2+20261109214828.json.zip",
+      "bytes": 14173749,
+      "sha256": "a8398c70007c8b65a4367543891891427d6a131d6fa793cb2971441fa19f1c1a"
+    },
+    "wnja": {
+      "name": "Japanese WordNet (NICT / bond-lab wnja)",
+      "version": "2.1",
+      "license": "Japanese WordNet License",
+      "url": "https://github.com/bond-lab/wnja/releases/download/v2.1/wnja-2.1.tar.xz",
+      "filename": "wnja-2.1.tar.xz",
+      "bytes": 4563920,
+      "sha256": "e6f141db243a78c729f5ef29a0dd2bdf434087dae170ad49b01034f19d9ff584"
+    },
+    "jawiktionary": {
+      "name": "Japanese Wiktionary Raw Extract (Wiktextract / Kaikki.org)",
+      "version": "latest-snapshot",
+      "license": "CC BY-SA 4.0 and GFDL where applicable",
+      "url": "https://kaikki.org/jawiktionary/raw-wiktextract-data.jsonl.gz",
+      "filename": "jawiktionary-raw-wiktextract-data.jsonl.gz",
+      "bytes": 65876129,
+      "sha256": "728782429f82dcb5ed0047672e7ca1ac343c44463a83ce43e45592178a2e7f8d"
+    },
+    "ninjal_basic_verbs": {
+      "name": "NINJAL Nihongo Kihon Doshi Database",
+      "version": "2026.02",
+      "license": "CC BY 4.0",
+      "doi": "10.15084/0002000614",
+      "url": "https://repository.ninjal.ac.jp/record/2000614/files/nihongo_kihon_doushi_database_202602.zip",
+      "filename": "nihongo_kihon_doushi_database_202602.zip",
+      "bytes": 1661349,
+      "sha256": "d61ad468d9d0a0c702c0f8508223634b3e1ef3a8725d4447d5be7c68e3da0875"
+    },
+    "ninjal_case_particles": {
+      "name": "NINJAL Nihongo Kaku-joshi Database",
+      "version": "2026.04",
+      "license": "CC BY 4.0",
+      "doi": "10.15084/0002000644",
+      "url": "https://repository.ninjal.ac.jp/record/2000644/files/nihongo_kakujoshi_database_20260430.zip",
+      "filename": "nihongo_kakujoshi_database_20260430.zip",
+      "bytes": 2336019,
+      "sha256": "645641da7e412fe72933c25a59d8b28313167cad3069d3a35a9d04878584e3a1"
+    },
+    "waller_n1": {
+      "name": "Jonathan Waller JLPT N1 vocabulary via yomitan-jlpt-vocab",
+      "version": "b062d4e38c4bdd0950ae1d4ec55f04b176182e03",
+      "license": "CC BY (Waller); CC BY-SA 4.0 (JMdict-linked edition)",
+      "url": "https://raw.githubusercontent.com/stephenmk/yomitan-jlpt-vocab/b062d4e38c4bdd0950ae1d4ec55f04b176182e03/original_data/n1.csv",
+      "filename": "waller-n1.csv",
+      "bytes": 199103,
+      "sha256": "7a58f0584e9ec2b0299ccb9b109f3bd03e08b90d129a714307c0a1cb72f07b32"
+    },
+    "waller_n2": {
+      "name": "Jonathan Waller JLPT N2 vocabulary via yomitan-jlpt-vocab",
+      "version": "b062d4e38c4bdd0950ae1d4ec55f04b176182e03",
+      "license": "CC BY (Waller); CC BY-SA 4.0 (JMdict-linked edition)",
+      "url": "https://raw.githubusercontent.com/stephenmk/yomitan-jlpt-vocab/b062d4e38c4bdd0950ae1d4ec55f04b176182e03/original_data/n2.csv",
+      "filename": "waller-n2.csv",
+      "bytes": 95356,
+      "sha256": "42a4413326e857d701dc9659b2711637ab612304a339fe0d09f4f0f042d3a214"
+    },
+    "waller_n3": {
+      "name": "Jonathan Waller JLPT N3 vocabulary via yomitan-jlpt-vocab",
+      "version": "b062d4e38c4bdd0950ae1d4ec55f04b176182e03",
+      "license": "CC BY (Waller); CC BY-SA 4.0 (JMdict-linked edition)",
+      "url": "https://raw.githubusercontent.com/stephenmk/yomitan-jlpt-vocab/b062d4e38c4bdd0950ae1d4ec55f04b176182e03/original_data/n3.csv",
+      "filename": "waller-n3.csv",
+      "bytes": 88623,
+      "sha256": "bd4d68c59cfee861351e1bdf9d99818e434392201eabbed4d3657225fe53a3ac"
+    },
+    "waller_n4": {
+      "name": "Jonathan Waller JLPT N4 vocabulary via yomitan-jlpt-vocab",
+      "version": "b062d4e38c4bdd0950ae1d4ec55f04b176182e03",
+      "license": "CC BY (Waller); CC BY-SA 4.0 (JMdict-linked edition)",
+      "url": "https://raw.githubusercontent.com/stephenmk/yomitan-jlpt-vocab/b062d4e38c4bdd0950ae1d4ec55f04b176182e03/original_data/n4.csv",
+      "filename": "waller-n4.csv",
+      "bytes": 24772,
+      "sha256": "a14dcc7fdc02259b22331a486c6ff66df74c16472c8aeb5a0ebe7e5fa8ee8eb4"
+    },
+    "waller_n5": {
+      "name": "Jonathan Waller JLPT N5 vocabulary via yomitan-jlpt-vocab",
+      "version": "b062d4e38c4bdd0950ae1d4ec55f04b176182e03",
+      "license": "CC BY (Waller); CC BY-SA 4.0 (JMdict-linked edition)",
+      "url": "https://raw.githubusercontent.com/stephenmk/yomitan-jlpt-vocab/b062d4e38c4bdd0950ae1d4ec55f04b176182e03/original_data/n5.csv",
+      "filename": "waller-n5.csv",
+      "bytes": 24010,
+      "sha256": "07dc6f197b51cc076c65c3c9f23218d10c2b67f76545f5c1c4d9e3750495533a"
+    },
+    "study_conjugations": {
+      "name": "Japanese Language Data conjugation tables (JMdict derived)",
+      "version": "04014e06019fc9d4af76e6dbb64ec709fe863c4d",
+      "license": "CC BY-SA 4.0",
+      "url": "https://raw.githubusercontent.com/jkindrix/japanese-language-data/04014e06019fc9d4af76e6dbb64ec709fe863c4d/data/grammar/conjugations.json",
+      "filename": "study-conjugations.json",
+      "bytes": 4677057,
+      "sha256": "95b434beaebf66f8e454c6c3972b585ad992ea403d9a3765137d562669566c3a"
+    },
+    "wikt_counters": {
+      "name": "Wiktionary Appendix:Japanese counters",
+      "version": "68894268",
+      "license": "CC BY-SA (text)",
+      "url": "https://en.wiktionary.org/w/index.php?title=Appendix:Japanese_counters&oldid=68894268&action=raw",
+      "filename": "wiktionary-japanese-counters.wiki",
+      "bytes": 151539,
+      "sha256": "c656b4afab0bcd9e38640a020be50f0eeeb3b123a3787acd17b3fac17b90e31c"
+    },
+    "tomoshi_open": {
+      "name": "Tomoshi Dictionary open data (Y1Z)",
+      "version": "2026-11-16",
+      "license": "CC BY-SA 4.0 (entries and verb_pairs)",
+      "url": "https://github.com/tomoshi-app/tomoshi-dict-data/releases/download/v2026-11-16/tomoshi-dict-open.db.zst",
+      "filename": "tomoshi-dict-open-2026-11-16.db.zst",
+      "bytes": 89812846,
+      "sha256": "793d26a8963bff8b4dc39e83190d6f1608449f25aa5a8b5f9163c44e8c39b684"
+    }
+  }
+}

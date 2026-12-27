@@ -1,0 +1,149 @@
+VerbsHelper data and software credits
+
+The VerbsHelper question bank is adapted from the sources below and distributed
+under CC BY-SA 4.0. Material from each source also keeps its own terms.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+JMdict
+Electronic Dictionary Research and Development Group (EDRDG).
+JMdict project started by Jim Breen. Snapshot distributed by jmdict-simplified.
+https://www.edrdg.org/wiki/JMdict-EDICT_Dictionary_Project.html
+https://www.edrdg.org/edrdg/licence.html
+https://creativecommons.org/licenses/by-sa/4.0/
+VerbsHelper selects dictionary entries and senses and formats their glosses.
+JMdict-derived material is distributed under CC BY-SA 4.0.
+
+Nihongo Kihon Doshi Database (2026.02)
+Prashant Pardeshi and Yuriko Sunakawa, NINJAL Research Department.
+https://doi.org/10.15084/0002000614
+
+Nihongo Kaku-joshi Database (2026.04)
+Prashant Pardeshi and Hideki Kishimoto, NINJAL Research Department.
+https://doi.org/10.15084/0002000644
+Both NINJAL databases are licensed under CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+VerbsHelper selects definitions and removes display annotations for use in its cards.
+VerbsHelper blanks annotated case particles and selects contrastive examples.
+
+Jonathan Waller JLPT Resources
+https://www.tanos.co.uk/jlpt/
+Waller's Creative Commons Attribution data via yomitan-jlpt-vocab (CC BY-SA 4.0).
+https://github.com/stephenmk/yomitan-jlpt-vocab
+VerbsHelper uses its JMdict links and community reference levels.
+
+Japanese Language Data (jkindrix)
+CC BY-SA 4.0. JMdict-derived conjugation tables are filtered and used to generate cards.
+https://github.com/jkindrix/japanese-language-data
+
+Tomoshi (Y1Z)
+CC BY-SA 4.0. VerbsHelper selects attributed pairs and matches Simplified Chinese
+glosses to the same JMdict English sense.
+https://github.com/tomoshi-app/tomoshi-dict-data/releases/tag/v2026-11-16
+
+Wiktionary contributors
+Appendix:Japanese counters, revision 68894268. CC BY-SA.
+VerbsHelper extracts documented numeral-and-counter readings and generates answer choices.
+https://en.wiktionary.org/w/index.php?title=Appendix:Japanese_counters&oldid=68894268
+
+Japanese Wiktionary contributors
+Extract via Wiktextract and Kaikki.org. VerbsHelper selects and shortens glosses.
+CC BY-SA 4.0. GFDL where applicable, as described in the upstream policy.
+https://ja.wiktionary.org/wiki/Wiktionary:%E8%91%97%E4%BD%9C%E6%A8%A9
+https://kaikki.org/jawiktionary/rawdata.html
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Japanese WordNet 2.1
+https://github.com/bond-lab/wnja/releases/tag/v2.1
+Selected Japanese definitions are shortened for use in VerbsHelper.
+The following is the copyright and license text from the 2.1 archive.
+
+Copyright: 2021-2026 Francis Bond, Takayuki Kuribayashi
+Copyright: 2018-2020 Francis Bond
+Copyright: 2016-2017 Francis Bond, Takayuki Kuribayashi
+Copyright: 2012-2015 Francis Bond
+Copyright: 2009-2011 NICT
+
+
+
+Japanese WordNet
+
+This software and database is being provided to you, the LICENSEE, by
+the National Institute of Information and Communications Technology
+under the following license.  By obtaining, using and/or copying this
+software and database, you agree that you have read, understood, and
+will comply with these terms and conditions:
+
+  Permission to use, copy, modify and distribute this software and
+  database and its documentation for any purpose and without fee or
+  royalty is hereby granted, provided that you agree to comply with
+  the following copyright notice and statements, including the
+  disclaimer, and that the same appear on ALL copies of the software,
+  database and documentation, including modifications that you make
+  for internal use or for distribution.
+
+
+THIS SOFTWARE AND DATABASE IS PROVIDED "AS IS" AND NICT MAKES NO
+REPRESENTATIONS OR WARRANTIES, EXPRESS OR IMPLIED.  BY WAY OF EXAMPLE,
+BUT NOT LIMITATION, NICT MAKES NO REPRESENTATIONS OR WARRANTIES OF
+MERCHANTABILITY OR FITNESS FOR ANY PARTICULAR PURPOSE OR THAT THE USE
+OF THE LICENSED SOFTWARE, DATABASE OR DOCUMENTATION WILL NOT INFRINGE
+ANY THIRD PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR OTHER RIGHTS.
+
+The name of the National Institute of Information and Communications
+Technology may not be used in advertising or publicity pertaining to
+distribution of the software and/or database.  Title to copyright in
+this software, database and any associated documentation shall at all
+times remain with National Institute of Information and Communications
+Technology and LICENSEE agrees to preserve same.
+
+
+Software in the web app
+
+VerbsHelper, Copyright (C) 2026 honneground. GNU General Public License, version 3
+or (at your option) any later version, without any warranty. Source code:
+https://github.com/honneground/VerbsHelper
+https://www.gnu.org/licenses/gpl-3.0.html
+
+Vue 3, Copyright (c) 2018-present, Yuxi (Evan) You. MIT License.
+Tailwind CSS, Copyright (c) Tailwind Labs, Inc. MIT License.
+Workbox, Copyright 2018 Google LLC. MIT License.
+Lucide, ISC License. Copyright (c) for portions of Lucide are held by Cole Bemis
+2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by
+Lucide Contributors 2022.
+canvas-confetti, Copyright (c) 2020, Kiril Vatev. ISC License.
+idb-keyval, Copyright 2016, Jake Archibald. Apache License 2.0.
+https://www.apache.org/licenses/LICENSE-2.0
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+ISC License
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
