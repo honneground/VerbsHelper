@@ -7,9 +7,6 @@ Vocabulary forms, class names, counter categories, and grammar rules are loaded 
 
 from constants import GRAMMAR_RULES
 
-VERB_FORMS_I18N = GRAMMAR_RULES["verb_forms"]
-ADJ_FORMS_I18N = GRAMMAR_RULES["adj_forms"]
-NOUN_COPULA_FORMS_I18N = GRAMMAR_RULES["noun_copula_forms"]
 CLASS_NAME_I18N = GRAMMAR_RULES["class_names"]
 COUNTER_CATEGORY_I18N = GRAMMAR_RULES["counter_categories"]
 
@@ -34,7 +31,7 @@ UI_STRINGS = {
         "mode_noun_copula": "📛 Noun Copula Drill (Plain だ / Polite です)",
         "mode_noun_particles": "🔗 Particle Collocation Drill (が / を / に / で / へ)",
         "mode_noun_counters": "🔢 Counters & Phonetic Shifts (本 / 杯 / 匹 / 人 / 日 / つ)",
-        "mode_custom": "🎛️ Custom Practice (Pick the forms yourself)",
+        "mode_custom": "🎛️ Custom Practice (Pick the starting and target forms)",
         "sec_mgmt": "MANAGEMENT & STATS",
         "opt_wrong": "📝 Mistake Review Drill",
         "opt_stats": "📈 Levels & Mastery Progress Dashboard",
@@ -108,7 +105,7 @@ UI_STRINGS = {
         "mode_noun_copula": "📛 名词断定活用 (名词 + だ / です 体系)",
         "mode_noun_particles": "🔗 格助词语境搭配 (が / を / に / で / へ)",
         "mode_noun_counters": "🔢 数词与量词音便 (本 / 杯 / 匹 / 人 / 日 / つ)",
-        "mode_custom": "🎛️ 自定义练习 (自选要练的变形)",
+        "mode_custom": "🎛️ 自定义练习 (自选起点和目标变形)",
         "sec_mgmt": "管理与进度",
         "opt_wrong": "📝 错题集消题特训",
         "opt_stats": "📈 词库分级与掌握度面板",
@@ -182,7 +179,7 @@ UI_STRINGS = {
         "mode_noun_copula": "📛 名詞断定活用（名詞＋だ・です体系）",
         "mode_noun_particles": "🔗 格助詞（が・を・に・で・へ）",
         "mode_noun_counters": "🔢 助数詞・音便（本・杯・匹・人・日・つ）",
-        "mode_custom": "🎛️ カスタム練習（活用形を選ぶ）",
+        "mode_custom": "🎛️ カスタム練習（元の形と目標の形を選ぶ）",
         "sec_mgmt": "学習管理・統計",
         "opt_wrong": "📝 苦手克服（誤答復習）",
         "opt_stats": "📈 語彙レベル・習得状況ダッシュボード",

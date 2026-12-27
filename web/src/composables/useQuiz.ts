@@ -63,10 +63,10 @@ export function useQuiz(progress: { value: UserProgress }, onReviewFinished?: ()
   const currentWordMasteryTag = computed(() => {
     if (!currentQuestion.value || currentQuestion.value.type !== 'verb') return '';
     const {
-      referenceForm,
+      startForm,
       meta: { itemId }
     } = currentQuestion.value;
-    const forms = askableForms(itemId, referenceForm ?? progress.value.settings.referenceForm);
+    const forms = askableForms(itemId, startForm);
     const mastered = progress.value.masteryMatrix[itemId] ?? [];
     const tally = `${forms.filter((form) => mastered.includes(form)).length}/${forms.length}`;
     if (progress.value.settings.language === 'zh') return `掌握 ${tally} 形`;
@@ -193,9 +193,11 @@ export function useQuiz(progress: { value: UserProgress }, onReviewFinished?: ()
       optionsCount,
       includeUngraded,
       allowDecoys,
+      customKind,
       customForms
     } = progress.value.settings;
     const options = fixedOptions ?? optionsCount;
+    const custom = { kind: customKind, ...customForms[customKind] };
     const settingsKey = JSON.stringify([
       currentMode.value,
       selectedLevels,
@@ -204,7 +206,7 @@ export function useQuiz(progress: { value: UserProgress }, onReviewFinished?: ()
       options,
       includeUngraded,
       allowDecoys,
-      customForms
+      custom
     ]);
     if (!practiceSession || practiceSettings !== settingsKey) {
       practiceSession = createPracticeSession(
@@ -216,7 +218,7 @@ export function useQuiz(progress: { value: UserProgress }, onReviewFinished?: ()
         seed,
         includeUngraded,
         allowDecoys,
-        customForms
+        custom
       );
       practiceSettings = settingsKey;
     }
@@ -296,12 +298,13 @@ export function useQuiz(progress: { value: UserProgress }, onReviewFinished?: ()
     const recKey =
       q.type === 'pair'
         ? `pair_${q.meta.pairId}_${q.meta.direction}`
-        : `${q.type}_${q.meta.itemId}_${q.meta.formKey || ''}`;
+        : `${q.type}_${q.meta.itemId}_${q.meta.formKey || ''}${q.meta.startKey ? `_${q.meta.startKey}` : ''}`;
 
     const meta = {
       type: q.type,
       itemId: q.meta.itemId,
       formKey: q.meta.formKey,
+      startKey: q.meta.startKey,
       pairId: q.meta.pairId,
       direction: q.meta.direction
     };

@@ -7,7 +7,7 @@ from collections import Counter
 
 import pytest
 
-from game_engine import GameEngine
+from game_engine import GameEngine, askable_targets, word_form
 from constants import FORMS_CATALOG, GRAMMAR_RULES, PRACTICE_MODES
 from contextlib import redirect_stdout
 from io import StringIO
@@ -216,13 +216,16 @@ def test_decoys_are_never_real_forms(engine):
     real = {form for rows in (engine.verbs, engine.adjectives) for row in rows
             for form in (*row["forms"].values(), *row.get("kana_forms", {}).values())}
     for kind in ("verb", "adjective"):
-        with_decoys = 0
+        with_decoys = total = 0
         for item_id, item in items[kind].items():
-            for form in engine.variants(kind, item_id):
+            # Adjectives have no made-up dictionary forms.
+            forms = [form for form in engine.variants(kind, item_id) if (kind, form) != ("adjective", "dictionary")]
+            total += len(forms)
+            for form in forms:
                 decoys = engine.decoys(kind, item, form)
                 assert not real.intersection(decoys), (item_id, form)
                 with_decoys += bool(decoys)
-        assert with_decoys > 0.9 * sum(len(engine.variants(kind, item_id)) for item_id in items[kind])
+        assert with_decoys > 0.9 * total
     kuru = next(row for row in engine.verbs if row["class"] == "vk")
     texts = {text for form in kuru["forms"] for text in engine.decoys("verb", items["verb"][kuru["id"]], form)}
     assert texts and not any(text.startswith("来") for text in texts)
@@ -254,20 +257,84 @@ def test_decoys_appear_only_when_allowed(engine):
     assert min(positions[i] for i in range(6)) > 0.8 * sum(positions.values()) / 6
 
 
-def test_custom_mode_asks_the_chosen_forms_equally_often(engine):
-    chosen = ["noun_copula/te_form", "verb/dictionary", "adjective/negative", "unknown/form"]
-    session = engine.create_session("custom", ["N5"], seed=5, custom_forms=chosen)
-    asked = Counter()
+def test_custom_mode_asks_the_chosen_targets_equally_often(engine):
+    chosen = {"kind": "adjective", "from": ["past", "polite_nonpast"], "to": ["dictionary", "negative", "unknown"]}
+    session = engine.create_session("custom", ["N5"], seed=5, custom=chosen)
+    asked, shown = Counter(), Counter()
     for _ in range(1500):
         card = session.next_question().payload
-        assert card["level"] == "N5"
-        asked[f"{card['type']}/{card['meta']['formKey']}"] += 1
-    assert set(asked) == {"noun_copula/te_form", "verb/dictionary", "adjective/negative", "adjective/nai_form"}
-    assert 400 < asked["verb/dictionary"] < 600 and 400 < asked["noun_copula/te_form"] < 600
-    assert engine.draw_practice_batch("custom", "N5", 5, custom_forms=[]) == []
-    labels = {f"{kind}/{form}" for kind, choices in (("verb", "verb_forms"), ("adjective", "adj_forms"),
-              ("noun_copula", "noun_copula_forms")) for form in GRAMMAR_RULES[choices]}
-    assert {f"{c['kind']}/{form}" for c in engine.bank["customForms"] for form in c["forms"]} == labels
+        assert card["level"] == "N5" and card["lemma"] not in card["options"]
+        assert card["startForm"] == card["meta"]["startKey"]
+        asked[card["meta"]["formKey"]] += 1
+        shown[card["startForm"]] += 1
+    # The な-adjective forms with the same meaning belong to the same choice.
+    assert set(asked) == {"dictionary", "negative", "nai_form"} and 650 < asked["dictionary"] < 850
+    # Only the な-adjectives have the polite form, and they start from either choice equally often.
+    assert set(shown) == {"past", "ta_form", "polite_nonpast"}
+    assert 0.35 < shown["polite_nonpast"] / (shown["polite_nonpast"] + shown["ta_form"]) < 0.65
+    for sides in ({"from": [], "to": ["past"]}, {"from": ["past"], "to": []}, {"from": ["past"], "to": ["past"]}):
+        assert engine.draw_practice_batch("custom", "N5", 5, custom={"kind": "adjective", **sides}) == []
+        assert not askable_targets(engine.bank["customForms"]["adjective"], sides)
+    labels = {"verb": "verb_forms", "adjective": "adj_forms", "noun_copula": "noun_copula_forms"}
+    for kind, sides in engine.bank["customForms"].items():
+        targets = [form for forms in sides["to"] for form in forms]
+        assert sorted(targets) == sorted(GRAMMAR_RULES[labels[kind]])
+        starts = [form for forms in sides["from"] for form in forms]
+        assert starts == (["noun"] if kind == "noun_copula" else []) + targets
+
+
+def test_every_start_form_shows_the_reading_from_the_dataset(engine):
+    checked = 0
+    for kind, rows in (("verb", engine.verbs), ("adjective", engine.adjectives)):
+        for row in rows:
+            item, variants = engine.bank["items"][kind][row["id"]], engine.variants(kind, row["id"])
+            for form in variants:
+                assert word_form(item, variants, form) == (row["forms"][form], row["kana_forms"][form])
+                checked += 1
+    assert checked > 40000
+
+
+def test_custom_cards_never_show_their_answer(engine):
+    """食べられる is both the potential and the passive, so neither can ask for the other."""
+    for kind, sides in engine.bank["customForms"].items():
+        starts = [form for forms in sides["from"] for form in forms]
+        for item_id in list(engine.bank["items"][kind])[::7]:
+            variants = engine.variants(kind, item_id)
+            for key in variants:
+                for start in starts:
+                    if engine.can_start(kind, item_id, variants, key, start):
+                        card = engine.get_question(kind, item_id, key, chosen_start=start).payload
+                        assert card["lemma"] not in card["options"] and card["correctAnswer"] in card["options"]
+    taberu = next(verb["id"] for verb in engine.verbs if verb["kanji"] == "食べる")
+    assert not engine.can_start("verb", taberu, engine.variants("verb", taberu), "passive", "potential")
+
+
+def test_explanations_start_from_the_form_on_the_card(engine):
+    word = {row["kanji"]: row["id"] for row in engine.verbs + engine.adjectives}
+    card = engine.get_question("verb", word["書く"], "nai_form", "zh", chosen_start="te_form").payload
+    assert card["lemma"] == "書いて" and card["startFormLabel"] == "て形"
+    assert card["hint"].startswith("辞书形：書く。") and "同行的あ段" in card["ruleExplanation"]
+    card = engine.get_question("verb", word["書く"], "dictionary", "zh", chosen_start="te_form").payload
+    assert card["hint"] == "" and card["ruleExplanation"].startswith("辞书形 → て形：")
+    card = engine.get_question("adjective", word["高い"], "dictionary", "en", chosen_start="past").payload
+    assert (card["lemma"], card["reading"], card["correctAnswer"]) == ("高かった", "たかかった", "高い")
+    assert card["ruleExplanation"].startswith("Dictionary form → Plain past: ")
+
+
+def test_a_custom_mistake_keeps_its_start_in_review(engine, tmp_path):
+    question = engine.draw_practice_batch(
+        "custom", "N5", 1, seed=1, custom={"kind": "verb", "from": ["te_form"], "to": ["nai_form"]})[0]
+    storage = Storage(tmp_path / "progress.json")
+    storage.record_result({"type": "verb", **question.payload["meta"]}, False)
+    (key, record), = storage.active_mistakes().items()
+    assert key == f"verb_{question.payload['meta']['itemId']}_nai_form_te_form"
+    review, = engine.create_wrong_book_batch({key: record})
+    for card in (review, engine.redraw(review)):
+        assert card.payload["lemma"] == question.payload["lemma"] and card.review_key == key
+    # A start that cannot be used falls back to the usual prompt.
+    record["meta"]["startKey"] = "nai_form"
+    review, = engine.create_wrong_book_batch({key: record})
+    assert review.payload["startForm"] == "dictionary"
 
 
 def test_cli_custom_mode_and_decoy_setting(tmp_path):
@@ -277,12 +344,16 @@ def test_cli_custom_mode_and_decoy_setting(tmp_path):
     with patch("main.print_header"), redirect_stdout(StringIO()):
         with patch("builtins.input", side_effect=["5", "0"]):
             cli.show_settings_screen()
-        with patch("builtins.input", side_effect=["1 2 17", ""]), patch.object(cli, "_execute_quiz_flow") as quiz:
+        with patch("builtins.input", side_effect=["1 20", "", "a", "1 2 15 16", ""]), patch.object(cli, "_execute_quiz_flow") as quiz:
             cli.show_custom_screen()
     saved = Storage(tmp_path / "progress.json").settings
-    assert saved["allowDecoys"] is True and saved["customForms"] == ["verb/nai_form", "adjective/negative"]
+    assert saved["allowDecoys"] is True and saved["customKind"] == "adjective"
+    # Without a start the screen stays open, whatever the targets.
+    assert saved["customForms"]["verb"] == {"from": [], "to": ["te_form", "ta_form"]}
+    assert saved["customForms"]["adjective"]["from"] == ["negative"]
     cards = [question.payload for question in quiz.call_args.args[0]]
-    assert {card["type"] for card in cards} == {"verb", "adjective"} and any(card["decoys"] for card in cards)
+    assert {card["type"] for card in cards} == {"adjective"} and any(card["decoys"] for card in cards)
+    assert all(card["startForm"] in ("negative", "nai_form") for card in cards)
     decoy = next(question for question in quiz.call_args.args[0] if question.payload["decoys"])
     output = StringIO()
     with patch("main.print_header"), patch("builtins.input", return_value="q"), redirect_stdout(output):
@@ -387,10 +458,22 @@ def test_web_backup_round_trip_keeps_web_settings(tmp_path):
         storage.import_file(source)
 
 
+def test_invalid_custom_settings_are_repaired():
+    def load(**settings):
+        saved = {**DEFAULT_PROGRESS, "settings": settings}
+        return parse_progress(json.dumps({**PROGRESS_FORMAT, "progress": saved}))["settings"]
+
+    defaults = DEFAULT_PROGRESS["settings"]["customForms"]
+    assert load(customForms=["verb/te_form"], customKind="pair") == DEFAULT_PROGRESS["settings"]
+    chosen = load(customKind="adjective", customForms={"verb": {"from": ["te_form", 3, "te_form"], "to": "all"}, "x": {}})
+    assert chosen["customKind"] == "adjective"
+    assert chosen["customForms"] == {**defaults, "verb": {"from": ["te_form"], "to": defaults["verb"]["to"]}}
+
+
 @pytest.mark.parametrize("target,preferred,actual", [
-    ("polite_nonpast", "masu", "dict"),
-    ("dictionary", "dict", "masu"),
-    ("te_form", "masu", "masu"),
+    ("polite_nonpast", "masu", "dictionary"),
+    ("dictionary", "dict", "polite_nonpast"),
+    ("te_form", "masu", "polite_nonpast"),
 ])
 def test_verb_review_and_redraw_keep_target_without_showing_answer(engine, target, preferred, actual):
     verb = engine.verbs[0]
@@ -398,8 +481,8 @@ def test_verb_review_and_redraw_keep_target_without_showing_answer(engine, targe
     question, = engine.create_wrong_book_batch({"mistake": {"meta": meta}}, reference_form=preferred)
     for q in (question, engine.redraw(question, reference_form=preferred)):
         assert q.review_key == "mistake" and q.payload["meta"]["formKey"] == target
-        assert q.payload["referenceForm"] == actual
-        assert q.payload["lemma"] == (verb["kanji"] if actual == "dict" else verb["forms"]["polite_nonpast"])
+        assert q.payload["startForm"] == actual
+        assert q.payload["lemma"] == verb["forms"][actual]
         assert q.payload["lemma"] not in q.display_cards
         assert q.target_word == verb["forms"][target] and q.display_cards.count(q.target_word) == 1
 

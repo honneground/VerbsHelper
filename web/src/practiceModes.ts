@@ -12,7 +12,7 @@ import {
   type LucideIcon
 } from 'lucide-vue-next';
 import type { UI_STRINGS } from './engine/i18n';
-import type { PracticeModeId } from './types';
+import type { CustomKind, PracticeModeId } from './types';
 
 type StringKey = keyof typeof UI_STRINGS.en;
 
@@ -22,6 +22,13 @@ interface PracticeMode {
   subtitle: StringKey;
   group: 'inflection' | 'noun' | 'custom';
 }
+
+/** The names of the word types in the custom mode. */
+export const kindTitles: Record<CustomKind, StringKey> = {
+  verb: 'kindVerb',
+  adjective: 'kindAdjective',
+  noun_copula: 'kindNoun'
+};
 
 /** The practice modes in menu order. */
 export const PRACTICE_MODES: Record<PracticeModeId, PracticeMode> = {

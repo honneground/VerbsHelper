@@ -195,14 +195,31 @@ describe('loadProgress', () => {
     };
     expect(await load({})).toMatchObject({
       allowDecoys: false,
+      customKind: 'verb',
       customForms: DEFAULT_PROGRESS.settings.customForms
     });
     expect(
-      await load({ allowDecoys: 'yes', customForms: ['verb/passive', 3, 'verb/passive'] })
-    ).toMatchObject({ allowDecoys: false, customForms: ['verb/passive'] });
-    expect(await load({ allowDecoys: true, customForms: [] })).toMatchObject({
+      await load({
+        allowDecoys: 'yes',
+        customKind: 'pair',
+        customForms: { verb: { from: ['te_form', 3, 'te_form'], to: 'all' }, adjective: 5, pair: {} }
+      })
+    ).toMatchObject({
+      allowDecoys: false,
+      customKind: 'verb',
+      customForms: {
+        ...DEFAULT_PROGRESS.settings.customForms,
+        verb: { from: ['te_form'], to: DEFAULT_PROGRESS.settings.customForms.verb.to }
+      }
+    });
+    expect(await load({ customForms: ['verb/passive'] })).toMatchObject({
+      customForms: DEFAULT_PROGRESS.settings.customForms
+    });
+    const none = { verb: { from: [], to: [] } };
+    expect(await load({ allowDecoys: true, customKind: 'noun_copula', customForms: none })).toMatchObject({
       allowDecoys: true,
-      customForms: []
+      customKind: 'noun_copula',
+      customForms: none
     });
   });
 

@@ -1,7 +1,7 @@
 import { get, set } from 'idb-keyval';
 import { defaultPalette, paletteNames } from '../theme';
 import progressFormat from '@data/progress_format.json';
-import type { JLPTLevel, PracticeStats, Tally, UserProgress, WrongRecord } from '../types';
+import type { CustomKind, JLPTLevel, PracticeStats, Tally, UserProgress, WrongRecord } from '../types';
 
 const STORAGE_KEY = `${progressFormat.format}:v${progressFormat.version}`;
 /** Local copies written by earlier save versions, which this version cannot use. */
@@ -43,7 +43,12 @@ export const DEFAULT_PROGRESS: UserProgress = {
     ttsEnabled: true,
     theme: 'system',
     palette: defaultPalette,
-    customForms: ['verb/te_form', 'verb/ta_form', 'verb/nai_form'],
+    customKind: 'verb',
+    customForms: {
+      verb: { from: ['dictionary'], to: ['te_form', 'ta_form', 'nai_form'] },
+      adjective: { from: ['dictionary'], to: ['te_form', 'past', 'negative'] },
+      noun_copula: { from: ['noun'], to: ['plain_nonpast', 'plain_past', 'plain_negative'] }
+    },
     allowDecoys: false
   },
   masteryMatrix: {},
@@ -101,6 +106,21 @@ export function discardOutdatedProgress() {
   }
 }
 
+/** The saved start and target forms, with the defaults in place of anything invalid. */
+function normalizeCustomForms(saved: unknown): UserProgress['settings']['customForms'] {
+  const defaults = structuredClone(DEFAULT_PROGRESS.settings.customForms);
+  for (const kind of Object.keys(defaults) as CustomKind[]) {
+    const chosen = isRecord(saved) ? saved[kind] : undefined;
+    if (!isRecord(chosen)) continue;
+    for (const side of ['from', 'to'] as const) {
+      const forms = chosen[side];
+      if (!Array.isArray(forms)) continue;
+      defaults[kind][side] = [...new Set(forms.filter((form) => typeof form === 'string'))];
+    }
+  }
+  return defaults;
+}
+
 function normalizeProgress(base: Partial<UserProgress>): UserProgress {
   const progress: UserProgress = {
     settings: {
@@ -142,10 +162,10 @@ function normalizeProgress(base: Partial<UserProgress>): UserProgress {
     progress.settings.theme = 'system';
   }
   if (typeof progress.settings.allowDecoys !== 'boolean') progress.settings.allowDecoys = false;
-  const { customForms } = progress.settings;
-  progress.settings.customForms = Array.isArray(customForms)
-    ? [...new Set(customForms.filter((form) => typeof form === 'string'))]
-    : [...DEFAULT_PROGRESS.settings.customForms];
+  progress.settings.customForms = normalizeCustomForms(progress.settings.customForms);
+  if (!Object.keys(DEFAULT_PROGRESS.settings.customForms).includes(progress.settings.customKind)) {
+    progress.settings.customKind = DEFAULT_PROGRESS.settings.customKind;
+  }
   if (!paletteNames.includes(progress.settings.palette)) progress.settings.palette = defaultPalette;
   if (!Number.isSafeInteger(progress.settings.optionsCount) || (progress.settings.optionsCount ?? 0) < 2) {
     delete progress.settings.optionsCount;
@@ -224,7 +244,7 @@ export function decodeProgressBackup(json: string): UserProgress {
       !QUESTION_TYPES.includes(record.meta.type) ||
       typeof record.meta.itemId !== 'string' ||
       !safeKey(record.meta.itemId) ||
-      ![record.meta.formKey, record.meta.pairId, record.meta.direction].every(
+      ![record.meta.formKey, record.meta.startKey, record.meta.pairId, record.meta.direction].every(
         (value) => value === undefined || typeof value === 'string'
       )
     ) {

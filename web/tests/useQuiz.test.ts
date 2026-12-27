@@ -100,11 +100,17 @@ describe('answering', () => {
   });
 
   it('starts the custom mode with the chosen forms', () => {
-    const progress = makeProgress({ customForms: ['verb/passive'] });
+    const progress = makeProgress({ autoAdvance: false });
+    progress.value.settings.customForms.verb = { from: ['te_form'], to: ['passive'] };
     const quiz = useQuiz(progress);
     expect(quiz.startMode('custom')).toBe(true);
-    expect(quiz.currentQuestion.value!.meta.formKey).toBe('passive');
-    progress.value.settings.customForms = [];
+    const { itemId, ...forms } = quiz.currentQuestion.value!.meta;
+    expect(forms).toEqual({ formKey: 'passive', startKey: 'te_form' });
+    quiz.skipQuestion();
+    expect(progress.value.wrongRecords[`verb_${itemId}_passive_te_form`].meta).toMatchObject(forms);
+    expect(quiz.startWrongReview()).toBe(true);
+    expect(quiz.currentQuestion.value!.startForm).toBe('te_form');
+    progress.value.settings.customForms.verb.to = [];
     expect(quiz.startMode('custom')).toBe(false);
   });
 
@@ -265,8 +271,8 @@ describe('wrong-answer review', () => {
   });
 
   it.each([
-    ['polite_nonpast', 'masu', 'dict', '居る', 'いる', '居ます'],
-    ['dictionary', 'dict', 'masu', '居ます', 'います', '居る']
+    ['polite_nonpast', 'masu', 'dictionary', '居る', 'いる', '居ます'],
+    ['dictionary', 'dict', 'polite_nonpast', '居ます', 'います', '居る']
   ] as const)(
     'keeps the %s review answer out of the prompt and speech on both attempts',
     async (formKey, referenceForm, actual, lemma, reading, answer) => {
@@ -287,7 +293,7 @@ describe('wrong-answer review', () => {
         if (attempt) quiz.nextQuestion();
         const card = quiz.currentQuestion.value!;
         expect(card).toMatchObject({
-          referenceForm: actual,
+          startForm: actual,
           lemma,
           reading,
           correctAnswer: answer,

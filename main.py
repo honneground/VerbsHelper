@@ -12,8 +12,8 @@ from typing import Dict, Any
 
 from constants import PRACTICE_MODES
 from storage import Storage
-from game_engine import GameEngine, custom_key, includes_all_levels
-from i18n import ADJ_FORMS_I18N, NOUN_COPULA_FORMS_I18N, VERB_FORMS_I18N, t
+from game_engine import GameEngine, askable_targets, includes_all_levels
+from i18n import t
 
 # Enable ANSI escape color sequences on Windows
 if sys.platform == "win32":
@@ -186,42 +186,65 @@ class VerbsHelperCLI:
             time.sleep(0.8)
 
     def show_custom_screen(self):
-        """Choose the forms of the custom mode, then practise them."""
-        choices = self.engine.bank["customForms"]
+        """Choose a type of word with its start and target forms, then practise them."""
+        kinds = dict(zip("van", self.engine.bank["customForms"]))
+        warning = ""
         while True:
             lang = self.lang
+            settings = self.storage.settings
+            kind, selected = settings["customKind"], settings["customForms"]
+            choices = self.engine.bank["customForms"][kind]
             print_header(t("mode_custom", lang))
-            chosen = self.storage.settings["customForms"]
-            kind = None
-            for number, choice in enumerate(choices, 1):
-                if choice["kind"] != kind:
-                    kind = choice["kind"]
-                    title, labels = {
-                        "verb": (_loc(lang, "Verbs", "动词", "動詞"), VERB_FORMS_I18N),
-                        "adjective": (_loc(lang, "Adjectives", "形容词", "形容詞"), ADJ_FORMS_I18N),
-                        "noun_copula": (_loc(lang, "Copula", "断定", "断定"), NOUN_COPULA_FORMS_I18N),
-                    }[kind]
-                    print(f"  {Color.BOLD}【{title}】{Color.RESET}")
-                mark = f"{Color.GREEN}✔{Color.RESET}" if custom_key(choice) in chosen else " "
-                print(f"  {mark} {Color.CYAN}[{number}]{Color.RESET} {labels[choice['forms'][0]][lang]}")
+            names = {
+                "verb": _loc(lang, "Verbs", "动词", "動詞"),
+                "adjective": _loc(lang, "Adjectives", "形容词", "形容詞"),
+                "noun_copula": _loc(lang, "Nouns", "名词", "名詞"),
+            }
+            print("  " + "   ".join(
+                f"{f'{Color.GREEN}✔{Color.RESET}' if name == kind else ' '} "
+                f"{Color.CYAN}[{key.upper()}]{Color.RESET} {names[name]}" for key, name in kinds.items()) + "\n")
+            rows = []
+            for side, title in (
+                ("from", _loc(lang, "From (the form shown)", "起点（题目中给出的形）", "元の形（問題に表示する形）")),
+                ("to", _loc(lang, "To (the form to choose)", "目标（需要选出的形）", "目標の形（答えとして選ぶ形）")),
+            ):
+                print(f"  {Color.BOLD}【{title}】{Color.RESET}")
+                for forms in choices[side]:
+                    rows.append((side, forms[0]))
+                    mark = f"{Color.GREEN}✔{Color.RESET}" if forms[0] in selected[kind][side] else " "
+                    name = self.engine.form_label(kind, forms[0], lang)
+                    print(f"  {mark} {Color.CYAN}[{len(rows)}]{Color.RESET} {name}")
+            if warning:
+                print(f"\n{Color.YELLOW}{warning}{Color.RESET}")
+                warning = ""
             prompt = _loc(
                 lang,
-                "Numbers to switch forms on or off (e.g. 1 3 5), Enter to start, 0 to go back: ",
-                "输入编号切换变形（如 1 3 5），回车开始练习，0 返回: ",
-                "番号で活用形を切り替え（例: 1 3 5）、Enter で開始、0 で戻る: ",
+                "Numbers to switch forms on or off (e.g. 1 3 5), V/A/N for the word type, Enter to start, 0 to go back: ",
+                "输入编号切换变形（如 1 3 5），V/A/N 切换词类，回车开始练习，0 返回: ",
+                "番号で活用形を切り替え（例: 1 3 5）、V/A/N で品詞を選択、Enter で開始、0 で戻る: ",
             )
-            reply = input(f"\n{Color.BOLD}{prompt}{Color.RESET}").replace(",", " ").split()
+            reply = input(f"\n{Color.BOLD}{prompt}{Color.RESET}").lower().replace(",", " ").split()
             if reply == ["0"]:
                 return
             if not reply:
-                self.start_practice("custom")
-                return
-            chosen = set(chosen)
-            for number in reply:
-                if number.isdecimal() and 0 < int(number) <= len(choices):
-                    chosen ^= {custom_key(choices[int(number) - 1])}
-            self.storage.update_settings(
-                customForms=[custom_key(choice) for choice in choices if custom_key(choice) in chosen])
+                if askable_targets(choices, selected[kind]):
+                    self.start_practice("custom")
+                    return
+                warning = _loc(
+                    lang,
+                    "Choose a starting form and a target that differs from it.",
+                    "请选择起点，以及与起点不同的目标。",
+                    "元の形と、それと異なる目標の形を選んでください。",
+                )
+                continue
+            if len(reply) == 1 and reply[0] in kinds:
+                self.storage.update_settings(customKind=kinds[reply[0]])
+                continue
+            switched = {rows[int(number) - 1] for number in reply if number.isdecimal() and 0 < int(number) <= len(rows)}
+            self.storage.update_settings(customForms={**selected, kind: {
+                side: [form for row_side, form in rows
+                       if row_side == side and (form in selected[kind][side]) != ((side, form) in switched)]
+                for side in ("from", "to")}})
 
     def start_practice(self, mode_id: str):
         lang = self.lang
@@ -253,7 +276,7 @@ class VerbsHelperCLI:
             seed=self.seed,
             include_ungraded=settings["includeUngraded"],
             allow_decoys=settings["allowDecoys"],
-            custom_forms=settings["customForms"],
+            custom={"kind": settings["customKind"], **settings["customForms"][settings["customKind"]]},
         )
 
         if not questions:
@@ -343,9 +366,8 @@ class VerbsHelperCLI:
             meta = {"type": kind, **card["meta"]}
             is_pair = kind == "pair"
             label = _loc(lang, "Source Verb", "原动词", "元の動詞") if is_pair else t("base_word", lang)
-            if is_wrong_mode and kind == "verb":
-                label = (_loc(lang, "Masu form", "ます形", "ます形") if card["referenceForm"] == "masu"
-                         else _loc(lang, "Dictionary form", "辞书形", "辞書形"))
+            if card["startFormLabel"] and (is_wrong_mode or meta.get("startKey")):
+                label = card["startFormLabel"]
             reading = card["reading"]
             reading_part = (
                 f" 【{reading}】"

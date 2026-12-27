@@ -28,7 +28,13 @@ DEFAULT_PROGRESS = {
         "batchSize": 10,
         "activeMode": "polite",
         "referenceForm": "dict",
-        "customForms": ["verb/te_form", "verb/ta_form", "verb/nai_form"],
+        # The custom mode practises one type of word, each with its own start and target forms.
+        "customKind": "verb",
+        "customForms": {
+            "verb": {"from": ["dictionary"], "to": ["te_form", "ta_form", "nai_form"]},
+            "adjective": {"from": ["dictionary"], "to": ["te_form", "past", "negative"]},
+            "noun_copula": {"from": ["noun"], "to": ["plain_nonpast", "plain_past", "plain_negative"]},
+        },
         "allowDecoys": False,
     },
     # Verb forms answered correctly twice in a row, and those answered correctly once.
@@ -44,7 +50,8 @@ def record_key(meta):
     """The key under which both clients file a mistake."""
     if meta["type"] == "pair":
         return f"pair_{meta.get('pairId') or meta['itemId']}_{meta.get('direction')}"
-    return f"{meta['type']}_{meta['itemId']}_{meta.get('formKey') or ''}"
+    start = f"_{meta['startKey']}" if meta.get("startKey") else ""
+    return f"{meta['type']}_{meta['itemId']}_{meta.get('formKey') or ''}{start}"
 
 
 class IncompatibleProgress(ValueError):
@@ -82,6 +89,19 @@ def _check(progress):
         raise ValueError("Invalid stats")
 
 
+def _custom_forms(saved):
+    """The saved start and target forms, with the defaults in place of anything invalid."""
+    saved = saved if isinstance(saved, dict) else {}
+    result = {}
+    for kind, default in DEFAULT_PROGRESS["settings"]["customForms"].items():
+        chosen = saved.get(kind) if isinstance(saved.get(kind), dict) else {}
+        result[kind] = {
+            side: list(dict.fromkeys(form for form in chosen[side] if isinstance(form, str)))
+            if isinstance(chosen.get(side), list) else forms.copy()
+            for side, forms in default.items()}
+    return result
+
+
 def parse_progress(text):
     """Only the current progress format is accepted by both clients."""
     file = json.loads(text)
@@ -98,13 +118,11 @@ def parse_progress(text):
     levels = [level for level in levels if level in GRADED_LEVELS] if isinstance(levels, list) else []
     settings["selectedLevels"] = levels or (
         [settings["currentLevel"]] if settings["currentLevel"] in GRADED_LEVELS else GRADED_LEVELS.copy())
-    for name, valid in (("language", ("en", "zh", "ja")), ("referenceForm", ("dict", "masu"))):
+    for name, valid in (("language", ("en", "zh", "ja")), ("referenceForm", ("dict", "masu")),
+                        ("customKind", tuple(DEFAULT_PROGRESS["settings"]["customForms"]))):
         if settings[name] not in valid:
             settings[name] = DEFAULT_PROGRESS["settings"][name]
-    forms = settings["customForms"]
-    settings["customForms"] = (
-        list(dict.fromkeys(form for form in forms if isinstance(form, str))) if isinstance(forms, list)
-        else DEFAULT_PROGRESS["settings"]["customForms"].copy())
+    settings["customForms"] = _custom_forms(settings["customForms"])
     if not isinstance(settings["allowDecoys"], bool):
         settings["allowDecoys"] = False
     if not _count(settings["batchSize"]) or not settings["batchSize"]:

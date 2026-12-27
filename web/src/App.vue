@@ -71,7 +71,8 @@
       <!-- Form picker of the custom mode -->
       <CustomView
         v-else-if="currentView === 'custom'"
-        v-model="progress.settings.customForms"
+        v-model:kind="progress.settings.customKind"
+        v-model:forms="progress.settings.customForms"
         :language="progress.settings.language"
         :starting="pendingMode === 'custom'"
         :t="t"
@@ -154,7 +155,7 @@ import {
 } from './types';
 import { applyColors } from './theme';
 import { UI_STRINGS } from './engine/i18n';
-import { countQuestions, customChoices, loadPracticeMode, loadReviewKinds, practiceScope } from './engine/gameEngine';
+import { askableTargets, countQuestions, formLabel, loadPracticeMode, loadReviewKinds, practiceScope } from './engine/gameEngine';
 import {
   decodeProgressBackup, discardOutdatedProgress, encodeProgressBackup, hasOutdatedProgress, IncompatibleBackup,
   loadLocalProgress, loadProgress, saveProgress, DEFAULT_PROGRESS
@@ -163,7 +164,7 @@ import { useNavigation } from './composables/useNavigation';
 import { useQuiz } from './composables/useQuiz';
 import { soundService } from './services/soundService';
 import { applyUpdate, updateReady } from './services/appUpdate';
-import { PRACTICE_MODES } from './practiceModes';
+import { kindTitles, PRACTICE_MODES } from './practiceModes';
 
 // Modular Child Components
 import HeaderBar from './components/HeaderBar.vue';
@@ -235,15 +236,17 @@ const modeScopes = computed(() => {
   ) as Record<FixedMode, ReturnType<typeof practiceScope>>;
 });
 
+/** What the custom mode asks now, such as "Verbs · Dictionary form → 3 forms". */
 const customSummary = computed(() => {
-  const { customForms } = progress.value.settings;
-  const titles = { verb: t.value.customVerbs, adjective: t.value.modeAdj, noun_copula: t.value.modeNounCopulaTitle };
-  const counts = Object.entries(titles).map(([kind, title]) => ({
-    title,
-    count: customChoices.filter((choice) => choice.kind === kind && customForms.includes(choice.key)).length
-  }));
-  return counts.filter(({ count }) => count).map(({ title, count }) => `${title} ${count}`).join(' · ')
-    || t.value.modeCustomSub;
+  const { customKind: kind, customForms, language } = progress.value.settings;
+  const targets = askableTargets(kind, customForms[kind]);
+  if (!targets.length) return t.value.modeCustomSub;
+  // The tile has one line, so a single form goes without the endings in its parentheses.
+  const describe = (forms: string[]) =>
+    forms.length === 1
+      ? formLabel(`${kind}/${forms[0]}`, language).split(/ ?[(（]/)[0]
+      : t.value.formsChosen.replace('{count}', String(forms.length));
+  return `${t.value[kindTitles[kind]]} · ${describe(customForms[kind].from)} → ${describe(targets)}`;
 });
 
 function getCountsByLevel(level: string) {
@@ -280,7 +283,7 @@ function onStartMode(modeId: PracticeModeId) {
     questionNotice.value = 'noPracticeQuestions';
     return;
   }
-  return enterPractice(modeId, () => loadPracticeMode(modeId, progress.value.settings.customForms), () => {
+  return enterPractice(modeId, () => loadPracticeMode(modeId, progress.value.settings.customKind), () => {
     const started = quiz.startMode(modeId);
     if (!started) questionNotice.value = 'noPracticeQuestions';
     return started;

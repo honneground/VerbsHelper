@@ -1,5 +1,14 @@
 import indexJson from '@data/question_bank_index.json';
-import type { JLPTLevel, Language, PracticeModeId, Question, ReferenceForm, WrongRecord } from '../types';
+import type {
+  CustomForms,
+  CustomKind,
+  JLPTLevel,
+  Language,
+  PracticeModeId,
+  Question,
+  ReferenceForm,
+  WrongRecord
+} from '../types';
 
 type Kind = Question['type'];
 
@@ -27,7 +36,6 @@ interface Variant extends PromptData {
 
 interface Item extends PromptData {
   level: string;
-  masu?: [string, string];
   /** Which patterns make up wrong forms of the word, and the results that are real Japanese. */
   decoys?: string;
   realForms?: string[];
@@ -45,7 +53,7 @@ type BankMode = Exclude<PracticeModeId, 'custom'>;
 
 interface QuestionIndex {
   modes: Record<BankMode, { kind: Kind; forms: string[] }>;
-  customForms: { kind: Kind; forms: string[] }[];
+  customForms: Record<CustomKind, { from: string[][]; to: string[][] }>;
   /** kind -> word pattern -> form -> [characters to cut, ending to add] */
   decoys: Partial<Record<Kind, Record<string, Record<string, [number, string][]>>>>;
   behaviors: Record<Kind, Question['behavior']>;
@@ -53,6 +61,7 @@ interface QuestionIndex {
   files: Record<Kind, string[]>;
   templates: Partial<Record<Kind, Template>>;
   formLabels: Record<string, [string, string, string]>;
+  startRules: { fromDictionary: [string, string, string]; toDictionary: [string, string, string] };
 }
 
 interface QuestionShard {
@@ -74,11 +83,20 @@ const gradedLevels: JLPTLevel[] = ['N5', 'N4', 'N3', 'N2', 'N1'];
 
 export const questionKinds = Object.keys(index.files) as Kind[];
 
-/** The choices of the custom mode. A key such as "verb/te_form" names a choice in the settings. */
-export const customChoices = index.customForms.map((choice) => ({
-  ...choice,
-  key: `${choice.kind}/${choice.forms[0]}`
-}));
+export const customKinds = Object.keys(index.customForms) as CustomKind[];
+
+/** The forms to choose from in the custom mode. The first form of a group names the choice. */
+export function customChoices(kind: CustomKind): CustomForms {
+  const { from, to } = index.customForms[kind];
+  return { from: from.map(([form]) => form), to: to.map(([form]) => form) };
+}
+
+/** The chosen targets that differ from at least one chosen start. */
+export function askableTargets(kind: CustomKind, selection: CustomForms): string[] {
+  const { from, to } = customChoices(kind);
+  const starts = from.filter((form) => selection.from.includes(form));
+  return to.filter((form) => selection.to.includes(form) && starts.some((start) => start !== form));
+}
 
 async function fetchShard(name: string): Promise<QuestionShard> {
   const response = await fetch(`${import.meta.env.BASE_URL}question-bank/${name}`);
@@ -112,12 +130,8 @@ export async function loadQuestionKinds(kinds: Iterable<Kind>, read = fetchShard
   );
 }
 
-export function loadPracticeMode(mode: PracticeModeId, customForms: string[] = []) {
-  if (mode === 'custom') {
-    const chosen = customChoices.filter(({ key }) => customForms.includes(key));
-    return loadQuestionKinds(new Set(chosen.map(({ kind }) => kind)));
-  }
-  return loadQuestionKinds([(index.modes[mode] ?? index.modes.polite).kind]);
+export function loadPracticeMode(mode: PracticeModeId, customKind: CustomKind) {
+  return loadQuestionKinds([mode === 'custom' ? customKind : (index.modes[mode] ?? index.modes.polite).kind]);
 }
 
 export function loadReviewKinds(records: Record<string, WrongRecord>) {
@@ -163,8 +177,45 @@ function randomSeed() {
   return Math.floor(Math.random() * 0x100000000);
 }
 
-function promptForm(referenceForm: ReferenceForm) {
-  return referenceForm === 'masu' ? 'polite_nonpast' : 'dictionary';
+/** The form that the fixed modes show, and therefore never ask for. */
+function promptForm(kind: Kind, referenceForm: ReferenceForm) {
+  return kind === 'verb' && referenceForm === 'masu' ? 'polite_nonpast' : 'dictionary';
+}
+
+/** The form on a card without a chosen start: the preferred one, unless that is the answer. */
+function startForm(kind: Kind, variants: Record<string, Variant>, key: string, referenceForm: ReferenceForm) {
+  if (kind === 'noun_copula') return 'noun';
+  if (kind !== 'verb' && kind !== 'adjective') return null;
+  const preferred = promptForm(kind, referenceForm);
+  if (key !== preferred) return preferred;
+  if (key !== 'dictionary') return 'dictionary';
+  // The い-adjectives have no polite form of their own.
+  return 'polite_nonpast' in variants ? 'polite_nonpast' : 'past';
+}
+
+/** The word in one of its forms and the reading, or undefined when the word lacks the form. */
+function wordForm(item: Item, variants: Record<string, Variant>, form: string): [string, string] | undefined {
+  const { lemma = '', reading = '' } = item;
+  if (form === 'dictionary' || form === 'noun') return [lemma, reading];
+  const text = variants[form]?.answer;
+  if (text === undefined) return undefined;
+  // The kana that the lemma shares with the end of its reading are the part that inflects.
+  let shared = 0;
+  while (
+    shared < Math.min(lemma.length, reading.length) &&
+    lemma[lemma.length - 1 - shared] === reading[reading.length - 1 - shared]
+  ) {
+    shared++;
+  }
+  const stem = lemma.slice(0, lemma.length - shared);
+  if (!text.startsWith(stem)) return [text, text];
+  return [text, reading.slice(0, reading.length - shared) + text.slice(stem.length)];
+}
+
+/** Whether a card can show the start form and ask for the target without giving it away. */
+function canStart(item: Item, variants: Record<string, Variant>, key: string, start: string) {
+  const shown = wordForm(item, variants, start);
+  return start !== key && shown !== undefined && shown[0] !== variants[key].answer;
 }
 
 function getPool(kind: Kind): QuestionPool {
@@ -244,7 +295,8 @@ export function getQuestion(
   referenceForm: ReferenceForm = 'dict',
   optionsCount?: number,
   seed = 0,
-  allowDecoys = false
+  allowDecoys = false,
+  chosenStart?: string
 ): Question {
   const shard = getPool(kind).byId.get(itemId);
   if (!shard) throw new Error(`Unknown ${kind} question: ${itemId}`);
@@ -258,18 +310,14 @@ export function getQuestion(
       ? ''
       : (typeof value === 'number' ? shard.texts[value] : value)[languageIndex[lang] ?? 0];
   // Review and redraw keep the target, even after a change to the preferred prompt.
-  const useMasu =
-    kind === 'verb' && (key === 'dictionary' || (referenceForm === 'masu' && key !== 'polite_nonpast'));
-  const [lemma, reading] =
-    useMasu && item.masu
-      ? item.masu
-      : [
-          data.lemma ?? '',
-          data.readingText === undefined ? (data.reading ?? '') : localized(data.readingText)
-        ];
+  const start = chosenStart ?? startForm(kind, variants, key, referenceForm);
+  const [lemma, reading] = (start && wordForm(item, variants, start)) || [
+    data.lemma ?? '',
+    data.readingText === undefined ? (data.reading ?? '') : localized(data.readingText)
+  ];
+  const startFormLabel = start ? formLabel(`${kind}/${start}`, lang) : '';
   const behavior = index.behaviors[kind];
-  const reference = kind === 'verb' ? (useMasu ? '/masu' : '/dict') : '';
-  const id = `${kind}/${itemId}/${key}${reference}`;
+  const id = [kind, itemId, key, start].filter(Boolean).join('/');
   const candidates = (data.options ?? []).filter((option) => option !== lemma);
   const decoys = allowDecoys ? decoysOf(kind, item, key) : [];
   const options = drawOptions(
@@ -286,13 +334,33 @@ export function getQuestion(
   } else if (kind === 'verb' || kind === 'adjective' || kind === 'noun_copula') {
     meta.formKey = key;
   }
-  const hint = localized(variant.rule);
+  if (chosenStart) meta.startKey = chosenStart;
+
+  let hint = localized(variant.rule);
+  let ruleExplanation = variant.explanation === undefined ? hint : localized(variant.explanation);
+  if ((kind === 'verb' || kind === 'adjective') && start && start !== 'dictionary') {
+    const { fromDictionary, toDictionary } = index.startRules;
+    if (key !== 'dictionary') {
+      const rule = hint;
+      hint = localized(fromDictionary)
+        .replace('{word}', () => item.lemma ?? '')
+        .replace('{rule}', () => rule);
+      ruleExplanation = hint;
+    } else if (kind === 'adjective' || !start.startsWith('polite')) {
+      // The rule of the start names the ending of the answer, so it is not a hint.
+      hint = '';
+      ruleExplanation = localized(toDictionary)
+        .replace('{start}', () => startFormLabel)
+        .replace('{rule}', () => localized(variants[start].rule));
+    }
+  }
   return {
     id,
     type: kind,
-    referenceForm: kind === 'verb' ? (useMasu ? 'masu' : 'dict') : null,
     lemma,
     reading,
+    startForm: start,
+    startFormLabel,
     level: item.level,
     classLabel: localized(data.classLabel),
     meaning_en: data.meaning_en ?? '',
@@ -304,7 +372,7 @@ export function getQuestion(
     decoys: options.filter((option) => decoys.includes(option)),
     targetReading: variant.targetReading ?? '',
     hint,
-    ruleExplanation: variant.explanation === undefined ? hint : localized(variant.explanation),
+    ruleExplanation,
     behavior,
     meta
   };
@@ -324,9 +392,11 @@ function itemOf(kind: Kind, id: string) {
   return getPool(kind).byId.get(id)!.items[id];
 }
 
-/** Asks the chosen forms equally often, whatever the number of words that have them. */
+export type CustomSelection = CustomForms & { kind: CustomKind };
+
+/** Asks the chosen targets equally often, whatever the number of words that have them. */
 function createCustomSession(
-  customForms: string[],
+  { kind, from, to }: CustomSelection,
   levels: JLPTLevel[],
   lang: Language,
   referenceForm: ReferenceForm,
@@ -335,14 +405,21 @@ function createCustomSession(
   includeUngraded: boolean,
   allowDecoys: boolean
 ) {
-  const choices = customChoices
-    .filter(({ key }) => customForms.includes(key))
-    .map(({ kind, forms }) => {
-      const pool = itemPool(kind, levels, includeUngraded).filter((id) => {
-        const variants = variantsOf(kind, itemOf(kind, id));
-        return forms.some((form) => form in variants);
-      });
-      return { kind, forms, pool, remaining: [...pool] };
+  const choices = index.customForms[kind];
+  const chosenStarts = choices.from.filter(([form]) => from.includes(form)).flat();
+  /** The word's form for a target, and the chosen starts that do not already show it. */
+  const combine = (id: string, forms: string[]) => {
+    const item = itemOf(kind, id);
+    const variants = variantsOf(kind, item);
+    const key = forms.find((form) => form in variants);
+    return { key, starts: key ? chosenStarts.filter((start) => canStart(item, variants, key, start)) : [] };
+  };
+  const words = itemPool(kind, levels, includeUngraded);
+  const targets = choices.to
+    .filter(([form]) => to.includes(form))
+    .map((forms) => {
+      const pool = words.filter((id) => combine(id, forms).starts.length);
+      return { forms, pool, remaining: [...pool] };
     })
     .filter(({ pool }) => pool.length);
   let state = seed;
@@ -353,18 +430,18 @@ function createCustomSession(
   }
 
   return {
-    size: choices.reduce((sum, { pool }) => sum + pool.length, 0),
+    size: targets.reduce((sum, { pool }) => sum + pool.length, 0),
     next() {
-      if (!choices.length) throw new Error('No questions match the practice settings');
-      const { kind, forms, pool, remaining } = choices[nextIndex(choices.length)];
+      if (!targets.length) throw new Error('No questions match the practice settings');
+      const { forms, pool, remaining } = targets[nextIndex(targets.length)];
       if (!remaining.length) remaining.push(...pool);
       const slot = nextIndex(remaining.length);
       const id = remaining[slot];
       remaining[slot] = remaining[remaining.length - 1];
       remaining.pop();
-      const variants = variantsOf(kind, itemOf(kind, id));
-      const key = forms.find((form) => form in variants);
-      return getQuestion(kind, id, key, lang, referenceForm, optionsCount, state, allowDecoys);
+      const { key, starts } = combine(id, forms);
+      const start = starts[nextIndex(starts.length)];
+      return getQuestion(kind, id, key, lang, referenceForm, optionsCount, state, allowDecoys, start);
     }
   };
 }
@@ -378,11 +455,12 @@ export function createPracticeSession(
   seed = randomSeed(),
   includeUngraded = true,
   allowDecoys = false,
-  customForms: string[] = []
+  custom?: CustomSelection
 ) {
   if (modeId === 'custom') {
+    if (!custom) throw new Error('The custom mode needs forms');
     return createCustomSession(
-      customForms,
+      custom,
       levels,
       lang,
       referenceForm,
@@ -396,8 +474,7 @@ export function createPracticeSession(
   const pool = itemPool(kind, levels, includeUngraded);
   let remaining = [...pool];
   let state = seed;
-  const excluded = promptForm(referenceForm);
-  const allowed = forms.filter((key) => key !== excluded);
+  const excluded = promptForm(kind, referenceForm);
 
   function nextIndex(length: number) {
     state = nextState(state);
@@ -416,10 +493,8 @@ export function createPracticeSession(
 
       const variants = variantsOf(kind, itemOf(kind, id));
       const keys = Object.keys(variants);
-      const permitted = allowed.length
-        ? allowed.filter((key) => key in variants)
-        : keys.filter((key) => key !== excluded);
-      const choices = kind === 'verb' && permitted.length ? permitted : keys;
+      const permitted = (forms.length ? forms : keys).filter((key) => key in variants && key !== excluded);
+      const choices = permitted.length ? permitted : keys;
       const key = choices[nextIndex(choices.length)];
       return getQuestion(kind, id, key, lang, referenceForm, optionsCount, state, allowDecoys);
     }
@@ -435,7 +510,7 @@ export function redrawQuestion(
   seed = randomSeed(),
   allowDecoys = false
 ): Question {
-  const { itemId, direction, formKey } = question.meta;
+  const { itemId, direction, formKey, startKey } = question.meta;
   const redrawn = getQuestion(
     question.type,
     itemId,
@@ -444,15 +519,16 @@ export function redrawQuestion(
     referenceForm,
     optionsCount,
     seed,
-    allowDecoys
+    allowDecoys,
+    startKey
   );
   return question.reviewRecordKey ? { ...redrawn, reviewRecordKey: question.reviewRecordKey } : redrawn;
 }
 
-/** The verb forms that can be asked, given that the prompt form itself never is. */
-export function askableForms(itemId: string, referenceForm: ReferenceForm): string[] {
+/** The verb forms that can be asked, given that the form on the card never is. */
+export function askableForms(itemId: string, startForm: string | null): string[] {
   const item = pools.get('verb')?.byId.get(itemId)?.items[itemId];
-  return item ? Object.keys(variantsOf('verb', item)).filter((key) => key !== promptForm(referenceForm)) : [];
+  return item ? Object.keys(variantsOf('verb', item)).filter((key) => key !== startForm) : [];
 }
 
 export function createWrongBookBatch(
@@ -466,13 +542,15 @@ export function createWrongBookBatch(
   const questions: Question[] = [];
   for (const [recordKey, record] of Object.entries(wrongRecords)) {
     if (record.isResolved || !record.meta) continue;
-    const { type, itemId, pairId, direction, formKey } = record.meta;
+    const { type, itemId, pairId, direction, formKey, startKey } = record.meta;
     const id = type === 'pair' ? pairId || itemId : itemId;
     const item = pools.get(type)?.byId.get(id)?.items[id];
     if (!item) continue;
     const key = type === 'pair' ? direction : formKey;
-    if (key && !Object.prototype.hasOwnProperty.call(variantsOf(type, item), key)) continue;
-    const question = getQuestion(type, id, key, lang, referenceForm, optionsCount, seed, allowDecoys);
+    const variants = variantsOf(type, item);
+    if (key && !Object.prototype.hasOwnProperty.call(variants, key)) continue;
+    const start = key && startKey && canStart(item, variants, key, startKey) ? startKey : undefined;
+    const question = getQuestion(type, id, key, lang, referenceForm, optionsCount, seed, allowDecoys, start);
     questions.push({ ...question, reviewRecordKey: recordKey });
   }
   return questions;

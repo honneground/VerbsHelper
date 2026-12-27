@@ -3,8 +3,8 @@
     <div class="word-bar flex items-center justify-between gap-2 min-h-[2.5rem]">
       <div class="flex flex-wrap items-center gap-2 text-sm text-m3-on-surface-variant">
         <span class="m3-chip">{{ question.level === 'ungraded' ? t.ungradedLevel : question.level }}</span>
-        <span v-if="question.reviewRecordKey && question.referenceForm" class="m3-chip">
-          {{ question.referenceForm === 'masu' ? t.reviewMasu : t.reviewDict }}
+        <span v-if="question.startFormLabel && (question.meta.startKey || question.reviewRecordKey)" class="m3-chip">
+          {{ question.startFormLabel }}
         </span>
         <span v-if="currentWordMasteryTag" class="tabular-nums">{{ currentWordMasteryTag }}</span>
       </div>
@@ -16,7 +16,7 @@
 
     <div class="flex-1 flex flex-col items-center justify-center text-center md:pb-2 lg:py-6">
       <div lang="ja" class="font-bold text-m3-on-surface select-text leading-tight" :class="lemmaSize">
-        <ruby v-if="shouldShowFurigana">{{ question.lemma }}<rt>{{ question.reading }}</rt></ruby>
+        <template v-if="shouldShowFurigana"><ruby>{{ furigana.base }}<rt>{{ furigana.reading }}</rt></ruby>{{ furigana.ending }}</template>
         <span v-else>{{ question.lemma }}</span>
       </div>
       <div v-if="question.behavior.showCategorySubtitle && question.reading" class="mt-1 text-sm text-m3-on-surface-variant">
@@ -60,6 +60,15 @@ const lemmaSize = computed(() => {
   const { length } = props.question.lemma;
   if (length > 20) return 'text-lg sm:text-xl lg:text-2xl';
   return length > 8 ? 'text-2xl sm:text-3xl lg:text-4xl' : 'text-4xl [@media(max-height:600px)]:text-3xl lg:text-6xl';
+});
+
+/** The reading goes above the stem only, without the kana that the word already ends in. */
+const furigana = computed(() => {
+  const { lemma, reading } = props.question;
+  let stem = 1;
+  while (stem < lemma.length && !reading.endsWith(lemma.slice(stem))) stem++;
+  const ending = lemma.slice(stem);
+  return { base: lemma.slice(0, stem), reading: reading.slice(0, reading.length - ending.length), ending };
 });
 
 const hasVisibleGloss = computed(() => {

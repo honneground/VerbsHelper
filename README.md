@@ -29,7 +29,7 @@ A pure local, lightweight, distraction-free Japanese inflection practice tool de
    - 🎨 **Adjective Inflection Drill**: Complete inflections for い-adjectives and な-adjectives.
    - 📛 **Noun Modules (A/B/C)**: Copula inflections, particle collocations, and counter shifts.
    - 🎯 **All-in-One Comprehensive Challenge**: All 16 verb inflection forms combined.
-   - 🎛️ **Custom Practice**: Pick any verb, adjective and copula forms. Each chosen form is asked equally often.
+   - 🎛️ **Custom Practice**: Choose verbs, adjectives or nouns, then the forms to start from and the forms to change them into. Each target form is asked equally often.
    - 📝 **Mistake Ledger Drill**: Target review requiring 2 consecutive correct answers to resolve.
    - 🚫 **Made-up answers (off by default)**: A setting that mixes in forms that do not exist, generated from common mistakes and crossed out after you answer. See [how they are generated](docs/DATA_DEPENDENCIES.md#made-up-answers).
 

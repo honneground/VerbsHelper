@@ -183,12 +183,12 @@
   },
   "custom_forms": {
     "verb": [
-      ["te_form"], ["ta_form"], ["nai_form"], ["nakatta_form"], ["dictionary"],
+      ["dictionary"], ["te_form"], ["ta_form"], ["nai_form"], ["nakatta_form"],
       ["polite_nonpast"], ["polite_past"], ["polite_negative"], ["polite_past_negative"],
       ["potential"], ["passive"], ["causative"], ["volitional"], ["imperative"], ["conditional_ba"], ["conditional_tara"]
     ],
     "adjective": [
-      ["negative", "nai_form"], ["past", "ta_form"], ["past_negative", "nakatta_form"], ["te_form"],
+      ["dictionary"], ["negative", "nai_form"], ["past", "ta_form"], ["past_negative", "nakatta_form"], ["te_form"],
       ["adverbial"], ["attributive"], ["conditional_ba"], ["conditional_tara"],
       ["polite_nonpast"], ["polite_past"], ["polite_negative"], ["polite_past_negative"]
     ],
@@ -196,6 +196,10 @@
       ["plain_nonpast"], ["plain_negative"], ["plain_past"], ["plain_past_negative"],
       ["polite_nonpast"], ["polite_negative"], ["polite_past"], ["polite_past_negative"], ["te_form"]
     ]
+  },
+  "start_rules": {
+    "from_dictionary": { "en": "Dictionary form: {word}. {rule}", "zh": "辞书形：{word}。{rule}", "ja": "辞書形：{word}。{rule}" },
+    "to_dictionary": { "en": "Dictionary form → {start}: {rule}", "zh": "辞书形 → {start}：{rule}", "ja": "辞書形 → {start}：{rule}" }
   },
   "question_behaviors": {
     "verb": {
@@ -266,6 +270,7 @@
     "imperative": { "en": "Imperative", "zh": "命令形", "ja": "命令形" }
   },
   "adj_forms": {
+    "dictionary": { "en": "Dictionary form", "zh": "辞书形", "ja": "辞書形" },
     "negative": { "en": "Plain negative", "zh": "ない形", "ja": "否定形（〜くない / 〜ではない）" },
     "past": { "en": "Plain past", "zh": "た形", "ja": "過去形（〜かった / 〜だった）" },
     "past_negative": { "en": "Plain past negative", "zh": "过去否定", "ja": "過去否定（〜くなかった / 〜ではなかった）" },

@@ -38,17 +38,21 @@ try {
     )
   );
 
-  const customForms = [
-    'verb/dictionary',
-    'verb/te_form',
-    'verb/potential',
-    'adjective/negative',
-    'adjective/attributive',
-    'noun_copula/polite_past'
+  const selections = [
+    {
+      kind: 'verb',
+      from: ['dictionary', 'potential', 'polite_past'],
+      to: ['dictionary', 'te_form', 'passive']
+    },
+    { kind: 'adjective', from: ['past', 'polite_nonpast'], to: ['dictionary', 'negative', 'attributive'] },
+    { kind: 'noun_copula', from: ['noun', 'plain_past'], to: ['plain_past', 'polite_past', 'te_form'] }
   ];
-  for (const mode of ['custom', 'mixed', 'adjective', 'noun_copula', 'transitive_intransitive']) {
+  for (const [mode, custom] of [
+    ...selections.map((selection) => ['custom', selection]),
+    ...['mixed', 'adjective', 'noun_copula', 'transitive_intransitive'].map((mode) => [mode, null])
+  ]) {
     for (const reference of ['dict', 'masu']) {
-      const shared = { mode, lang: 'zh', reference, seed: 77, count: 40, customForms };
+      const shared = { mode, lang: 'zh', reference, seed: 77, count: 40, custom };
       practice.push(
         { ...shared, levels: ['ALL'], options: null, allowDecoys: true },
         { ...shared, levels: ['N4'], options: 3, allowDecoys: true, includeUngraded: false },
@@ -77,6 +81,10 @@ try {
   const records = Object.fromEntries(
     fixtures.map((card) => [card.type, { meta: { type: card.type, ...card.meta } }])
   );
+  // Mistakes from the custom mode, with a start that works and one that would show the answer.
+  const started = { type: 'verb', itemId: '1577980', formKey: 'te_form' };
+  records.started = { meta: { ...started, startKey: 'ta_form' } };
+  records.unusable = { meta: { ...started, startKey: 'te_form' } };
   records.missing = { meta: { type: 'verb', itemId: 'missing', formKey: 'te_form' } };
 
   const cli = spawnSync(
@@ -95,7 +103,7 @@ practice = [
     [question.payload for question in engine.draw_practice_batch(
         case['mode'], case['levels'], case['count'], case['reference'],
         case['lang'], case['options'], case['seed'], case.get('includeUngraded', True),
-        case.get('allowDecoys', False), case.get('customForms', []))]
+        case.get('allowDecoys', False), case.get('custom'))]
     for case in request['practice']
 ]
 lookup = [engine.get_question(*case).payload for case in request['lookup']]
@@ -128,7 +136,7 @@ print(json.dumps({'practice': practice, 'lookup': lookup, 'review': review}, ens
       c.seed,
       c.includeUngraded,
       c.allowDecoys,
-      c.customForms
+      c.custom ?? undefined
     );
     const cards = Array.from({ length: Math.min(session.size, c.count) }, () => session.next());
     // The custom mode may ask one word in several forms.
@@ -145,7 +153,8 @@ print(json.dumps({'practice': practice, 'lookup': lookup, 'review': review}, ens
   lookup.forEach((c, i) => assert.deepStrictEqual(getQuestion(...c), expected.lookup[i], JSON.stringify(c)));
   const review = createWrongBookBatch(records, 'zh', 'masu', 4, 99, true);
   assert.deepStrictEqual(review, expected.review, 'Wrong-book replay differs');
-  assert.equal(review.length, fixtures.length);
+  assert.equal(review.length, fixtures.length + 2);
+  assert.deepEqual([review.at(-2).startForm, review.at(-1).startForm], ['ta_form', 'polite_nonpast']);
   assert.equal(review[0].meta.direction, fixtures[0].meta.direction);
   assert.equal(review[1].meta.formKey, fixtures[1].meta.formKey);
   const replayCase = practice[0];
@@ -291,6 +300,9 @@ import json
 from game_engine import GameEngine
 
 engine = GameEngine()
+# Three starts per type of word are enough here; test_engine.py covers the readings of all of them.
+starts = {'verb': ['te_form', 'potential', 'polite_past'], 'adjective': ['past', 'ta_form', 'polite_nonpast'],
+          'noun_copula': ['plain_past', 'te_form', 'polite_nonpast']}
 for kind, items in engine.bank['items'].items():
     references = ('dict', 'masu') if kind == 'verb' else ('dict',)
     for item, question in items.items():
@@ -299,6 +311,10 @@ for kind, items in engine.bank['items'].items():
                 for language in ('en', 'zh', 'ja'):
                     args = [kind, item, variant, language, reference]
                     print(json.dumps([args, engine.get_question(*args).payload], ensure_ascii=False))
+                for start in starts.get(kind, ()):
+                    if reference == 'dict' and engine.can_start(kind, item, engine.variants(kind, item), variant, start):
+                        args = [kind, item, variant, 'zh', reference, None, 2, False, start]
+                        print(json.dumps([args, engine.get_question(*args).payload], ensure_ascii=False))
                 if kind in engine.bank['decoys']:
                     args = [kind, item, variant, 'en', reference, None, 1, True]
                     print(json.dumps([args, engine.get_question(*args).payload], ensure_ascii=False))

@@ -1,16 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
+  askableTargets,
   createPracticeSession,
   createWrongBookBatch,
   getQuestion,
   countQuestions,
   customChoices,
+  customKinds,
   formLabel,
   loadQuestionKinds,
   practiceScope,
   questionKinds
 } from '../src/engine/gameEngine';
-import type { PracticeModeId, WrongRecord } from '../src/types';
+import type { CustomKind, PracticeModeId, WrongRecord } from '../src/types';
 import report from '@data/sources/TRAINING_POOL_REPORT.json';
 
 import { readQuestionShard } from '../scripts/read-question-shard.mjs';
@@ -22,27 +24,56 @@ function draw(session: ReturnType<typeof createPracticeSession>, n: number) {
 }
 
 describe('custom mode and made-up options', () => {
-  const custom = (forms: string[], decoys = false) =>
-    createPracticeSession('custom', ['ALL'], 'en', 'dict', undefined, 9, true, decoys, forms);
+  const custom = (kind: CustomKind, from: string[], to: string[], decoys = false) =>
+    createPracticeSession('custom', ['ALL'], 'en', 'dict', undefined, 9, true, decoys, { kind, from, to });
 
-  it('asks only the chosen forms, across word types', () => {
-    const cards = draw(custom(['verb/te_form', 'adjective/negative', 'noun_copula/te_form']), 300);
-    const asked = new Set(cards.map((card) => `${card.type}/${card.meta.formKey}`));
-    expect(asked).toEqual(
-      new Set(['verb/te_form', 'adjective/negative', 'adjective/nai_form', 'noun_copula/te_form'])
-    );
-    expect(custom(['unknown/form']).size).toBe(0);
+  it('shows the chosen starts and asks for the chosen targets', () => {
+    const cards = draw(custom('adjective', ['past', 'polite_nonpast'], ['dictionary', 'negative']), 300);
+    const kinds = (key: 'formKey' | 'startKey') => new Set(cards.map((card) => card.meta[key]));
+    expect(kinds('startKey')).toEqual(new Set(['past', 'ta_form', 'polite_nonpast']));
+    expect(kinds('formKey')).toEqual(new Set(['dictionary', 'negative', 'nai_form']));
+    for (const card of cards) {
+      expect(card.startForm).toBe(card.meta.startKey);
+      expect(card.options).not.toContain(card.lemma);
+    }
+  });
+
+  it('starts from a noun or from one of its copula forms', () => {
+    const [noun] = draw(custom('noun_copula', ['noun'], ['polite_past']), 1);
+    expect(noun.correctAnswer).toBe(`${noun.lemma}でした`);
+    const [past] = draw(custom('noun_copula', ['plain_past'], ['te_form']), 1);
+    expect(past.lemma).toMatch(/だった$/);
+    expect(past.reading).toMatch(/だった$/);
+  });
+
+  it('has nothing to ask without a target that differs from the start', () => {
+    for (const [from, to] of [
+      [[], ['te_form']],
+      [['te_form'], []],
+      [['te_form'], ['te_form']],
+      [['unknown'], ['te_form']]
+    ]) {
+      expect(custom('verb', from, to).size).toBe(0);
+      expect(askableTargets('verb', { from, to })).toEqual([]);
+    }
+    expect(askableTargets('verb', { from: ['te_form'], to: ['te_form', 'ta_form'] })).toEqual(['ta_form']);
   });
 
   it('names every choice in each language', () => {
-    for (const { key } of customChoices) {
-      for (const lang of ['en', 'zh', 'ja'] as const) expect(formLabel(key, lang), key).not.toBe('');
+    for (const kind of customKinds) {
+      const { from, to } = customChoices(kind);
+      for (const form of [...from, ...to]) {
+        for (const lang of ['en', 'zh', 'ja'] as const)
+          expect(formLabel(`${kind}/${form}`, lang)).not.toBe('');
+      }
     }
   });
 
   it('mixes in made-up forms only when allowed', () => {
-    expect(draw(custom(['verb/te_form']), 200).every((card) => !card.decoys.length)).toBe(true);
-    const cards = draw(custom(['verb/te_form'], true), 200);
+    expect(draw(custom('verb', ['dictionary'], ['te_form']), 200).every((card) => !card.decoys.length)).toBe(
+      true
+    );
+    const cards = draw(custom('verb', ['dictionary'], ['te_form'], true), 200);
     // A few words keep only real options, because all their made-up forms exist after all.
     expect(cards.filter((card) => card.decoys.length).length).toBeGreaterThan(195);
     for (const card of cards) {

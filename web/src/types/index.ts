@@ -20,6 +20,15 @@ export type PracticeModeId =
   | 'noun_particles'
   | 'noun_counters';
 
+/** The types of word with forms to choose in the custom mode. */
+export type CustomKind = 'verb' | 'adjective' | 'noun_copula';
+
+/** The forms that cards show and the forms they ask for. */
+export interface CustomForms {
+  from: string[];
+  to: string[];
+}
+
 export interface QuestionBehavior {
   autoSpeakPrompt: boolean;
   showFurigana: boolean;
@@ -32,7 +41,9 @@ export interface QuestionBehavior {
 export interface Question {
   id: string;
   type: QuestionType;
-  referenceForm: ReferenceForm | null;
+  /** The form of the word on the card, and its name. Empty for types without forms. */
+  startForm: string | null;
+  startFormLabel: string;
   lemma: string;
   reading: string;
   level: string;
@@ -53,6 +64,8 @@ export interface Question {
   meta: {
     itemId: string;
     formKey?: string;
+    /** The form chosen as the start in the custom mode. */
+    startKey?: string;
     pairId?: string;
     direction?: string;
   };
@@ -68,6 +81,7 @@ export interface WrongRecord {
     type: QuestionType;
     itemId: string;
     formKey?: string;
+    startKey?: string;
     pairId?: string;
     direction?: string;
   };
@@ -88,8 +102,9 @@ export interface UserSettings {
   theme: ThemeMode;
   palette: Palette;
   optionsCount?: number;
-  /** Forms asked in the custom mode, such as "verb/te_form". */
-  customForms: string[];
+  /** The type of word that the custom mode practises. */
+  customKind: CustomKind;
+  customForms: Record<CustomKind, CustomForms>;
   allowDecoys: boolean;
 }
 

@@ -14,7 +14,7 @@ if str(ROOT) not in sys.path:
 from constants import GRAMMAR_RULES
 from collections import Counter
 from decoy_rules import decoy_key, decoy_patterns
-from question_rules import explain_adjective_rule, explain_verb_rule, get_masu_reading
+from question_rules import explain_adjective_rule, explain_verb_rule
 
 DATA = ROOT / "data"
 BANK_PATH = DATA / "question_bank.json"
@@ -123,19 +123,31 @@ def copula_template():
 
 
 def custom_forms():
-    """The choices of the custom mode. Forms with one meaning, such as 高くない and 静かではない, are one choice."""
-    return [{"kind": kind, "forms": forms}
-            for kind, choices in GRAMMAR_RULES["custom_forms"].items() for forms in choices]
+    """The start and target forms of the custom mode, for each type of word.
+
+    Forms with one meaning, such as 高くない and 静かではない, are one choice. A noun by itself is only a start.
+    """
+    choices = GRAMMAR_RULES["custom_forms"]
+    return {kind: {"from": ([["noun"]] if kind == "noun_copula" else []) + forms, "to": forms}
+            for kind, forms in choices.items()}
 
 
 def form_labels():
-    """Names of the practised forms, so the dashboard can show them without loading any questions."""
+    """Names of the forms, so the clients can show them without loading any questions."""
     rules = GRAMMAR_RULES
     names = {f"{kind}/{key}": label
              for kind, section in (("verb", "verb_forms"), ("adjective", "adj_forms"), ("noun_copula", "noun_copula_forms"))
              for key, label in rules[section].items()}
+    names["noun_copula/noun"] = rules["class_names"]["noun"]
     return {key: [label[lang] for lang in LANGUAGES] for key, label in names.items()} | {
         f"pair/{direction}": list(label) for direction, _, _, label in PAIR_DIRECTIONS}
+
+
+def start_rules():
+    """The rules describe the change from the dictionary form, so other starts need a word of context."""
+    rules = GRAMMAR_RULES["start_rules"]
+    return {name: [rules[key][lang] for lang in LANGUAGES]
+            for name, key in (("fromDictionary", "from_dictionary"), ("toDictionary", "to_dictionary"))}
 
 
 class QuestionCompiler:
@@ -163,7 +175,7 @@ class QuestionCompiler:
         forms = {key: answer for key, answer in row["forms"].items() if answer and answer.strip()}
         selected = forms.keys()
         if kind == "adjective":
-            selected = [key for key in forms if key != "dictionary" and key in labels] or selected
+            selected = [key for key in forms if key in labels] or selected
         if not selected:
             raise ValueError(f"Missing usable forms for {kind} {row['id']}")
         variants = {}
@@ -171,6 +183,8 @@ class QuestionCompiler:
             answer = forms[key]
             if kind == "verb":
                 explanation = tuple(explain_verb_rule(row["class"], key, lang=lang) for lang in LANGUAGES)
+            elif key == "dictionary":
+                explanation = ("", "", "")  # Adjectives return to it from any form; see start_rules.
             else:
                 explanation = tuple(explain_adjective_rule(row["class"], key, lang=lang) for lang in LANGUAGES)
             variants[key] = {
@@ -179,7 +193,7 @@ class QuestionCompiler:
                 "rule": self.text(explanation),
             }
         item = {
-            "lemma": row["kanji"], "reading": row["reading"],
+            "lemma": row["kanji"], "reading": row["kana_forms"]["dictionary"],
             "classLabel": self.class_label(row["class"]),
             "variants": variants,
             "options": option_order(forms.values(), f"{kind}/{row['id']}"),
@@ -188,8 +202,6 @@ class QuestionCompiler:
         }
         if row["id"] in self.excluded:
             item["realForms"] = self.excluded[row["id"]]
-        if kind == "verb":
-            item["masu"] = [forms.get("polite_nonpast") or row["kanji"], get_masu_reading(row)]
         return item
 
     def pair(self, row, pair_options, pair_answers):
@@ -268,7 +280,8 @@ class QuestionCompiler:
                      for kind, behavior in GRAMMAR_RULES["question_behaviors"].items()}
         return {"version": 3, "sourceDigest": digest, "modes": modes, "behaviors": behaviors,
                 "templates": {"noun_copula": copula_template()},
-                "customForms": custom_forms(), "decoys": decoy_patterns(rows),
+                "customForms": custom_forms(), "formLabels": form_labels(), "startRules": start_rules(),
+                "decoys": decoy_patterns(rows),
                 "texts": self.texts, "items": items,
                 "order": {kind: list(entries) for kind, entries in items.items()}}
 
@@ -342,8 +355,9 @@ def shard_payloads(rows, bank_texts):
 def write_web_bank(bank):
     output = ROOT / "web" / "public" / "question-bank"
     output.mkdir(parents=True, exist_ok=True)
-    index = {key: bank[key] for key in ("version", "modes", "behaviors", "templates", "customForms", "decoys")}
-    index.update(files={}, counts={}, formLabels=form_labels())
+    index = {key: bank[key] for key in (
+        "version", "modes", "behaviors", "templates", "customForms", "formLabels", "startRules", "decoys")}
+    index.update(files={}, counts={})
     for kind, rows in bank["items"].items():
         names = []
         for payload in shard_payloads(list(rows.items()), bank["texts"]):

@@ -1,6 +1,4 @@
-"""Rule text and readings used to compile the shared question bank."""
-
-from typing import Any, Dict
+"""Rule text used to compile the shared question bank."""
 
 from constants import GRAMMAR_RULES
 
@@ -61,19 +59,3 @@ def _adjective_rule(adj_class: str, form_key: str, lang: str) -> str:
     if adj_class == "adj-ix":
         body = rules["ix_prefix"][lang] + body
     return body
-
-
-def get_masu_reading(verb: Dict[str, Any]) -> str:
-    kanji = verb["kanji"]
-    reading = verb["reading"]
-    masu = verb["forms"].get("polite_nonpast", "")
-    if not masu:
-        return reading
-    if kanji == reading:
-        return masu
-    if kanji == "来る":
-        return "きます"
-    if kanji.endswith("来る"):
-        return reading[:-2] + "きます"
-    kana_suffix = masu[len(kanji) - 1 :]
-    return reading[:-1] + kana_suffix
